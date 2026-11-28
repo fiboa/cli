@@ -241,7 +241,7 @@ that lie mostly under `{OTHER_SAMPLE}` fields are dropped. Within a region, of a
 drawn twice the later one is dropped. A parent outline is dropped where two or more smaller
 fields drawn inside it cover most of it. Otherwise, a field almost entirely inside another one is
 dropped: a copy of it, a copy clipped by a chip box (cut along the axes of the chip grid), or a
-much smaller field drawn inside it.
+smaller field drawn inside it.
 
 Every field inside the 256x256 Sentinel-2 chips of WRI's training data is annotated; annotations
 that reach beyond a chip are kept, but land outside the chips is not completely labelled.
