@@ -84,8 +84,9 @@ def test_wri_trazo_regions(tmp_parquet_file):
     by_region = df.groupby("region")
     # chiquitania's file holds its second and third polygon twice: kept once, ids stay row numbers
     assert sorted(df.index[df["region"] == "chiquitania"]) == ["chiquitania-0", "chiquitania-1"]
-    # testsoy's fixture holds its first three rows and 1342 with 1346, a field drawn inside it
-    assert by_region.size().to_dict() == {"acre": 3, "chiquitania": 2, "lowmonte": 3, "testsoy": 5}
+    # testsoy's fixture holds its first three rows and 1342 with 1346, a field drawn inside it,
+    # which goes
+    assert by_region.size().to_dict() == {"acre": 3, "chiquitania": 2, "lowmonte": 3, "testsoy": 4}
     years = by_region["determination:datetime"].first().map(lambda d: d.year).to_dict()
     assert years == {"acre": 2020, "chiquitania": 2020, "lowmonte": 2023, "testsoy": 2020}
     assert "split" not in df.columns
@@ -102,7 +103,6 @@ def test_wri_trazo_regions(tmp_parquet_file):
 
 
 def test_wri_trazo_annotates_land_once(tmp_parquet_file):
-    import geopandas as gpd
     import shapely
 
     # real fields, renumbered: each file holds the rows named below in the source's order
@@ -127,13 +127,12 @@ def test_wri_trazo_annotates_land_once(tmp_parquet_file):
         # 1422, subdivided into 596-599 for 86% of its area
         "matogrosso_brazil_lcdibAnnotations_2020.gpkg",
         # 1358 = 197 + 1752 but for thin strips, and 2059, a square inside 2061 along part of
-        # its outline, not cut along the chip axes
+        # its outline, not cut along the chip axes, covering a fifth of it
         "peruvianamazonAnnotations_2022.gpkg",
     )
     assert sorted(df.index) == [
-        # the parent outline 1592 makes way for its subdivisions; nested fields and holes stay
+        # the parent outline 1592 makes way for its subdivisions, 534 inside 532 goes, holes stay
         "altoparana-0",
-        "altoparana-1",
         "altoparana-2",
         "altoparana-3",
         "altoparana-4",
@@ -147,52 +146,31 @@ def test_wri_trazo_annotates_land_once(tmp_parquet_file):
         "matogrosso_brazil_lcdi-0",
         "matogrosso_brazil_lcdi-3",
         "matogrosso_brazil_lcdi-5",
-        # a parent its subdivisions don't cover is trimmed to the land they leave
+        # a parent whose subdivisions cover most of it goes
         "matogrosso_brazil_lcdib-0",
         "matogrosso_brazil_lcdib-1",
         "matogrosso_brazil_lcdib-2",
         "matogrosso_brazil_lcdib-3",
-        "matogrosso_brazil_lcdib-4",
         "matogrosso_brazil_lowconfidences-2",
-        # nothing but thin strips is left of 1358; a field inside another is a clipped copy
-        # only where it is cut along the chip axes
+        # so do 1358 and 2059, a small field inside 2061
         "peruvianamazon-0",
         "peruvianamazon-2",
-        "peruvianamazon-3",
         "peruvianamazon-4",
-        # the original stays, its redraw and the clipped copy go; 2362 is trimmed
+        # the original stays, its redraw, the clipped copy and the parent 2362 go
         "testmatogrosso-0",
         "testmatogrosso-1",
         "testmatogrosso-2",
         "testmatogrosso-3",
         "testmatogrosso-4",
         "testmatogrosso-5",
-        "testmatogrosso-8",
-        # a curved field inside another is not a clipped copy
+        # 1346, a curved field inside 1342, goes
         "testsoy-0",
         "testsoy-1",
         "testsoy-2",
         "testsoy-3",
-        "testsoy-4",
     ]
     holed = shapely.from_wkb(df.loc["altoparana-2", "geometry"])
     assert sum(len(part.interiors) for part in shapely.get_parts(holed)) == 1
-    # the trimmed parents keep the land their subdivisions leave, without the strips narrower
-    # than 30 m between them: 1.6 of 27 ha and 0.25 of 15 ha
-    lcdib = df[df.index.str.startswith("matogrosso_brazil_lcdib")]
-    assert lcdib.loc["matogrosso_brazil_lcdib-4", "metrics:area"] == pytest.approx(16_300, rel=0.05)
-    assert df.loc["testmatogrosso-8", "metrics:area"] == pytest.approx(2_500, rel=0.05)
-    # and stay valid when reprojected
-    trimmed = gpd.GeoSeries(
-        shapely.from_wkb(df.loc[["matogrosso_brazil_lcdib-4", "testmatogrosso-8"], "geometry"]),
-        crs="EPSG:4326",
-    )
-    for crs in ("EPSG:4326", "EPSG:6933", "EPSG:32721"):
-        assert trimmed.to_crs(crs).is_valid.all(), crs
-    parent = shapely.from_wkb(lcdib.loc["matogrosso_brazil_lcdib-4", "geometry"])
-    pieces = [f"matogrosso_brazil_lcdib-{i}" for i in range(4)]
-    pieces = shapely.union_all(shapely.from_wkb(lcdib.loc[pieces, "geometry"]))
-    assert shapely.area(shapely.intersection(parent, pieces)) < 0.01 * shapely.area(parent)
 
 
 def test_wri_trazo_touching_ignores_holes():

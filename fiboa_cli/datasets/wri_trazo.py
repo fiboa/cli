@@ -2,7 +2,6 @@ import os
 import re
 from functools import lru_cache
 
-import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pyproj
@@ -71,13 +70,6 @@ MOSTLY, ALMOST_ALL, TWICE = 0.5, 0.95, 0.9
 # A field inside another runs along it when this share of its outline lies within
 # TOUCH_DISTANCE m of the other's outline (holes aside)
 TOUCHING, TOUCH_DISTANCE = 0.25, 10
-# A parent outline is trimmed to the land its subdivisions (smaller fields mostly inside it)
-# leave if two or more of them run along its outline (SUBDIVIDES of theirs) and cover it to
-# MOSTLY. Strips of the rest narrower than SLIVER m (roads and gaps between the subdivisions) are
-# dropped, and the parent goes if nothing else is left.
-SUBDIVIDES, SLIVER = 0.05, 30
-# The grid trimmed outlines are snapped to, in degrees
-PRECISION = 1e-9
 # Of the rest of its outline, this share of a clipped copy runs along the axes of the chip CRS
 # (within AXIS_ANGLE degrees)
 CLIPPED, AXIS_ANGLE = 0.5, 2
@@ -145,36 +137,13 @@ def _is_clipped(inner, outer, region):
     return aligned >= CLIPPED * total
 
 
-def _polygons(geom):
-    parts = [p for p in shapely.get_parts(geom) if p.geom_type == "Polygon" and not p.is_empty]
-    return shapely.multipolygons(parts) if parts else None
-
-
-def _trim(geom, pieces, crs):
-    """A parent outline without the land its pieces cover and without the strips of it narrower
-    than SLIVER, or None"""
-    rest = _polygons(shapely.make_valid(shapely.difference(geom, shapely.union_all(pieces))))
-    if rest is None:
-        return None
-    # what is SLIVER wide survives shrinking by half of it and growing back
-    metric = gpd.GeoSeries([rest], crs=crs).to_crs(EQUAL_AREA_CRS)
-    wide = metric.buffer(-SLIVER / 2).buffer(SLIVER / 2).to_crs(crs).iloc[0]
-    if wide.is_empty:
-        return None
-    rest = shapely.make_valid(shapely.intersection(rest, shapely.make_valid(wide)))
-    # snap to a grid of about 0.1 mm, so that the outline stays valid when reprojected
-    rest = shapely.make_valid(shapely.set_precision(_polygons(rest), PRECISION))
-    return _polygons(rest)
-
-
 def find_overlaps(gdf):
     """Why each field goes so that a piece of land is annotated once ("region", "twice",
-    "parent" or "copy", or "" to keep it), and the trimmed geometry of the parent outlines kept
-    next to their subdivisions, in the CRS of gdf, by row position.
+    "parent", "copy" or "inside", or "" to keep it), by row position.
 
     The source annotates some land twice: a region that annotated chips of another region again,
-    a field drawn twice, parent outlines next to their subdivisions and copies of a field clipped
-    by a chip box. Fields drawn inside another field and real holes stay.
+    a field drawn twice, parent outlines next to the fields drawn inside them, copies of a field
+    clipped by a chip box and small fields drawn inside a larger one. Real holes stay.
     """
     geoms = shapely.make_valid(gdf.geometry.to_crs(EQUAL_AREA_CRS).values)
     area = shapely.area(geoms)
@@ -189,7 +158,6 @@ def find_overlaps(gdf):
     right_in = overlap / area[right]
     same = region[left] == region[right]
     reason = np.full(len(gdf), "", dtype=object)
-    subdivided = {}  # parent -> its subdivisions
 
     def kept(fields):
         return reason[fields] == ""
@@ -215,43 +183,28 @@ def find_overlaps(gdf):
         if kept(left[i]) and kept(right[i]):
             reason[left[i]] = "twice"
 
-    # parent outlines next to their subdivisions are trimmed to the land these leave (below)
+    # a parent outline goes if two or more smaller fields mostly inside it cover most of it
     children = same & (area[right] < area[left]) & (right_in >= MOSTLY)
     parents = np.unique(left[children])
     for field in parents[np.lexsort((row[parents], region[parents], -area[parents]))]:
         pieces = right[children & (left == field)]
         pieces = pieces[kept(pieces)]
-        if not kept(field) or len(pieces) < 2:
-            continue
-        touching = [p for p in pieces if _touches(geoms[p], geoms[field], SUBDIVIDES)]
-        if len(touching) >= 2 and share_under(field, np.array(touching)) >= MOSTLY:
-            subdivided[field] = set(pieces)
+        if kept(field) and len(pieces) >= 2 and share_under(field, pieces) >= MOSTLY:
+            reason[field] = "parent"
 
-    # a field almost all inside another goes if it covers most of it or is a clipped copy;
-    # of two fields that each lie mostly inside the other, the later row goes
+    # a field almost all inside another goes: as a copy if it covers most of it or is clipped by
+    # a chip box, otherwise as a smaller field drawn inside; of two fields that each lie mostly
+    # inside the other, the later row goes
     for i in np.flatnonzero(same & (left_in >= MOSTLY)):
         a, b = left[i], right[i]
-        if not (kept(a) and kept(b)) or a in subdivided.get(b, ()):
+        if not (kept(a) and kept(b)):
             continue
         if left_in[i] >= ALMOST_ALL and right_in[i] < ALMOST_ALL:
-            if right_in[i] >= MOSTLY or _is_clipped(geoms[a], geoms[b], region[a]):
-                reason[a] = "copy"
+            copy = right_in[i] >= MOSTLY or _is_clipped(geoms[a], geoms[b], region[a])
+            reason[a] = "copy" if copy else "inside"
         elif right_in[i] >= MOSTLY and right_in[i] < ALMOST_ALL:
             reason[a if row[a] > row[b] else b] = "copy"
-
-    # trim the parents to the land their kept subdivisions leave
-    trimmed = {}
-    source = shapely.make_valid(gdf.geometry.values)
-    for field, pieces in subdivided.items():
-        pieces = [p for p in pieces if kept(p)]
-        if not kept(field) or len(pieces) < 2:
-            continue
-        rest = _trim(source[field], source[pieces], gdf.crs)
-        if rest is None:
-            reason[field] = "parent"
-        else:
-            trimmed[field] = rest
-    return reason, trimmed
+    return reason
 
 
 class Converter(FiboaBaseConverter):
@@ -285,11 +238,10 @@ regions, Sentinel-2 alone.
 Land that the source annotates twice is kept once. Some Mato Grosso regions annotated the same
 chips: train fields that lie mostly under `testmatogrosso` fields and `{GIVES_WAY}` fields
 that lie mostly under `{OTHER_SAMPLE}` fields are dropped. Within a region, of a field
-drawn twice the later one is dropped. A parent outline drawn next to subdivisions that cover
-most of it is trimmed to the land they leave, and dropped if only thin strips are left. Copies
-of a field clipped by a chip box are dropped: fields almost all inside another that run along
-its outline and are otherwise cut along the axes of the chip grid. Other fields drawn inside a
-field without a hole for them are kept.
+drawn twice the later one is dropped. A parent outline is dropped where two or more smaller
+fields drawn inside it cover most of it. Otherwise, a field almost entirely inside another one is
+dropped: a copy of it, a copy clipped by a chip box (cut along the axes of the chip grid), or a
+much smaller field drawn inside it.
 
 Every field inside the 256x256 Sentinel-2 chips of WRI's training data is annotated; annotations
 that reach beyond a chip are kept, but land outside the chips is not completely labelled.
@@ -354,13 +306,7 @@ University, https://www.wri.org/research/field-boundaries-south-america
 
     def migrate(self, gdf):
         gdf["basemap"] = gdf["region"].map(lambda r: REGIONS[r][1])
-        reason, trimmed = find_overlaps(gdf)
-        if trimmed:
-            self.info(
-                f"Trimming {len(trimmed)} parent outline(s) to the land their subdivisions leave"
-            )
-            gdf = gdf.copy()
-            gdf.iloc[list(trimmed), gdf.columns.get_loc(gdf.geometry.name)] = list(trimmed.values())
+        reason = find_overlaps(gdf)
         dropped = reason != ""
         if dropped.any():
             counts = pd.Series(reason[dropped]).value_counts().sort_index().to_dict()
