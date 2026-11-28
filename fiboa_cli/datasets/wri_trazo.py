@@ -143,7 +143,7 @@ def find_overlaps(gdf):
 
     The source annotates some land twice: a region that annotated chips of another region again,
     a field drawn twice, parent outlines next to the fields drawn inside them, copies of a field
-    clipped by a chip box and small fields drawn inside a larger one. Real holes stay.
+    clipped by a chip box and smaller fields drawn inside another one. Real holes stay.
     """
     geoms = shapely.make_valid(gdf.geometry.to_crs(EQUAL_AREA_CRS).values)
     area = shapely.area(geoms)
