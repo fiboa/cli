@@ -27,7 +27,7 @@ and supporting sustainable land use practices.
         "copyright © 2024. Agencija za plaćanja u poljoprivredi, ribarstvu i ruralnom razvoju"
     )
 
-    license = "No conditions apply to access and use, as in the NIPP register records of the archives (e.g. 2024: http://registri.nipp.hr/izvori/1874) <http://inspire.ec.europa.eu/metadata-codelist/ConditionsApplyingToAccessAndUse/noConditionsApply>"
+    license = "No conditions apply to access and use, as in the NIPP records of the 2020–2025 archives (e.g. 2024: http://registri.nipp.hr/izvori/1874); the register has no record for 2011–2019 <http://inspire.ec.europa.eu/metadata-codelist/ConditionsApplyingToAccessAndUse/noConditionsApply>"
     column_migrations = {"land_use_id": lambda col: col.astype(int)}
 
     columns = {
