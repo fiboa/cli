@@ -8,8 +8,8 @@ class EuroCropsConverterMixin(AddHCATMixin):
     """
     Adds HCAT columns to a GeoDataFrame, useful for transforming datasets supplied by the Eurocrops project.
     The Eurocrops files have their own column names, so we need to map them to HCAT extension names.
-    Also modifies the dataset title, attribution and description to credit EuroCrops. The
-    provider and license stay those of the national source.
+    Also modifies the dataset title, attribution and description to credit EuroCrops, and sets
+    EuroCrops' license. The provider stays the national source.
     """
 
     ec_year = None
@@ -31,6 +31,7 @@ class EuroCropsConverterMixin(AddHCATMixin):
         self.short_name += suffix
 
         credit_redistributor(self, "EuroCrops", "https://github.com/maja601/EuroCrops")
+        self.license = "CC-BY-SA-4.0"
 
 
 JRC_V2_BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/DRLL/EuroCropsV2/gpqtv202"
@@ -41,7 +42,7 @@ class EuroCropsV2Mixin:
     Converts the editions of a national dataset that only the JRC's EuroCrops V2 still offers, so
     that they fit the national collection: they take its crop table, admin codes and crop columns.
     A subclass names the national converter, the NUTS code of the files and the years it supplies.
-    The license and attribution are the national source's, with the JRC credited as processor.
+    The license is the JRC's; the provider is the national source, with the JRC credited.
     """
 
     national = None
@@ -65,8 +66,8 @@ and year in EPSG:3035. The crop codes are the national ones, mapped to HCAT with
         cls.short_name = national.short_name
         cls.title = f"{national.title.strip()} — EuroCrops V2"
         cls.provider = national.provider
-        cls.license = national.license
-        cls.attribution = national.attribution
+        cls.license = "CC-BY-4.0"
+        cls.attribution = getattr(national, "attribution", None)
         credit_redistributor(
             cls,
             "European Commission, Joint Research Centre — EuroCropsV2",

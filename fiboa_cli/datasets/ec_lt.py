@@ -26,7 +26,6 @@ The download service is a set of personalized spatial data of agricultural land 
     # the owner in the geoportal.lt record; the Construction Sector Development Agency is its metadata contact
     provider = "Nacionalinė mokėjimo agentūra prie Žemės ūkio ministerijos <https://www.nma.lt>"
     attribution = "Nacionalinė mokėjimo agentūra prie Žemės ūkio ministerijos"
-    license = "Non-commercial use only <https://www.geoportal.lt/metadata-catalog/catalog/search/resource/details.page?uuid=%7B7AF3F5B2-DC58-4EC5-916C-813E994B2DCF%7D>"
 
     columns = {
         "NMA_ID": "claimant_id",
