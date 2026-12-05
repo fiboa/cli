@@ -25,8 +25,8 @@ allowing the operator to be identified. It is provided on an annual basis. Data 
 available to the public during the following year.
 
 The data is distributed in two ways: either at the source of the paying agency (more attributes
-but no public distribution) or at the European Commission data portal (no limitations). We use the
-free-licensed version for this converter.
+but no public distribution) or as the public version on SPW's geoservices, under CC-BY-4.0 with
+attribution to SPW. We use the public version for this converter.
     """
     provider = "Service public de Wallonie (SPW) <https://metawal.wallonie.be/geonetwork/srv/api/records/2a0d9be0-ac3d-443e-9db0-a7cfb0f128e2>"
     # SPW's metawal record 2a0d9be0: "Licence CC-BY 4.0 [...] à condition de citer les sources"
