@@ -64,7 +64,7 @@ that year). The three test regions (`testchiquitania`, `testmatogrosso`, `testso
 randomly, the statistically rigorous choice for evaluation; the others were chosen for poor model
 performance, a query strategy or partner data (WRI's own chip files split those about 90/10 into
 train and val). `wri_trazo_ml` adds a `split`: `test` for the three test regions, `train` for the
-others. Some Mato Grosso regions
+others, and keeps land that the source annotates twice once. Some Mato Grosso regions
 overlap: a few `testmatogrosso` fields are also labelled in train regions, and many
 `matogrosso_brazil_lowconfidences` fields are also in `matogrosso_brazil_confidences`.
 `basemap` is the imagery the annotators drew on: monthly Planet basemaps or, in three regions,
