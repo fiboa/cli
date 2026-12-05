@@ -37,7 +37,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 - The license test compares SPDX identifiers case-insensitively, so ids such as `GPL-2.0-or-later` pass.
 - EuroCrops, EuroCrops V2 and Europe-LAND converters use the national provider alone, so that its link is valid, and credit the project in the attribution and description. EC-LT's provider is the National Paying Agency, the data's owner.
-- BE-WAL: License is CC-BY-4.0, with SPW as attribution. DE-BB: Attribution is geobroker's source note. LV: License is CC0-1.0, per data.gov.lv.
+- BE-WAL: License is CC-BY-4.0, and SPW, which publishes the data, is the provider and attribution.
+- DE-BB: Attribution is geobroker's source note.
+- LV: License is CC0-1.0, per data.gov.lv.
 - ES-CAT: Records whose geometry is more than twice their declared area are dropped; they hold copies of neighbouring parcels.
 - LT: Crop names are spelled correctly (`Žieminiai javai` instead of `Þieminiai javai`), and pulses (`Ankštiniai javai`) and wetlands (`Šlapynės`) map to HCAT3 instead of spring cereals and spinach.
 - NL: Crop codes RVO gave a new crop (657, 1926, 1927, 1932-1935) get an `o` suffix in the editions before the new meaning (`1934o`); `crop:code` is always a string.
