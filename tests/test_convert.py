@@ -160,6 +160,7 @@ extra_convert_parameters = {
     **{f"pt#{year}": {"variant": year} for year in PT_EDITIONS},
     # the fixture archive holds the 2024 edition only; the published one holds both
     "lt": {"variant": "2024"},
+    "hr": {"variant": "2024"},
     # the fixture is the 2023 file; the converter's default is the newest edition
     "fi": {"variant": "2023"},
     "se": {"variant": "2023"},
