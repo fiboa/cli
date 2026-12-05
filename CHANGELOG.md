@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Added
+- New editions: AT 2026, AT-BLOCK 2019-2020 and 2022-2026 (one variant per year; the default is 2026 instead of 2021), DE-NDS 2026, EE 2025, ES-AN 2026, ES-CL 2026, ES-VC 2025, FR 2025 and IE 2025.
 - GLOCAB: Added the University of Maryland's hand-digitised GloCAB field boundaries (Brazil, Canada, Russia, Ukraine, USA), in one file with each region's mapping month (2016-2020) as the determination date, the `no_area` flag and the region's predominant crop.
 - KE-ECAAS, ZM-ECAAS: Added the crop-cut farm polygons of Pula's Bird's-Eye project (ECAAS) for Kenya and Zambia, with the source's crop names, HCAT, planting and harvest dates, season, crop condition, intercropping, harvested weight and yield.
 - NL: The 2005-2008 editions, which RVO no longer publishes, convert from a copy of their shapefiles (`--variant <year> -i "<zip>|<shapefile>"`), with fallow (`Braakland`) and the crops that have no category kept.
@@ -22,6 +23,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - `fiboa merge` no longer fails on schemas with different enums or limits: it joins them so that the data of every merged dataset stays valid, and only keeps a property required if every dataset requires it.
   - A converter can set `crs` to reproject sources in different CRS to one.
   - Writing no longer fails for date-times with more than millisecond precision; they are stored in milliseconds.
+- AT: The 2025 edition converts from the second release of that year (`2025-2`).
+- BE-VLG: The 2025 edition converts from the extraction of 13 May 2026 instead of the provisional one of June 2025, and 2026 from the extraction of 1 October 2026.
 - AI4SF: `determination:method` is `manual`: the fields were digitised by hand, not detected by a model.
 - AI4SF-ML: The split table (`tiles_asia.gpkg`) is downloaded with the other sources; files given with `-i` need to include it.
 - DE-MV: Adds `crop:name` and `crop:name_en` from the land use code list; `crop:code` takes the list's spelling (`Wa` instead of `WA`).

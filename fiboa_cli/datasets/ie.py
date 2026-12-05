@@ -16,7 +16,7 @@ class IEConverter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
         }
         # the department's bucket answers for 2022 onwards; GSAA_2017 to
         # GSAA_2021 are gone (403, checked 2026-09-13)
-        for year in range(2024, 2021, -1)
+        for year in range(2025, 2021, -1)
     }
 
     id = "ie"

@@ -6,14 +6,14 @@ from .es_base import ESBaseConverter
 
 
 class ESVCConverter(ESBaseConverter):
-    variants = {str(year): str(year) for year in range(2024, 2016 - 1, -1)}
+    variants = {str(year): str(year) for year in range(2025, 2016 - 1, -1)}
     id = "es_vc"
     short_name = "Spain Valencia"
     title = "Spain Valencia Crop Fields"
     description = """
 Graphic layer of the plots and enclosures with defined agricultural uses that accompany the information of the
-Geographic Information System (SIGPAC) in the Valencian Community valid for the SIGPAC 2024 campaign
-(data dated 15-01-2024).
+Geographic Information System (SIGPAC) in the Valencian Community, one edition per SIGPAC campaign
+(data dated mid-January of the campaign year).
     """
     provider = "Spanish Agricultural Guarantee Fund (FEGA) of the Ministry of Agriculture, Fisheries and Food <https://www.fega.gob.es/es/PwfGcp/es/el_fega/index.jsp>"
     attribution = "© Institut Cartogràfic Valencià, Generalitat"

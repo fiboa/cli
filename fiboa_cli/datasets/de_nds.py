@@ -20,7 +20,7 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
                 f"UD_{year % 100}_S.shp"
             ]
         }
-        for year in range(2025, 2020, -1)
+        for year in range(2026, 2020, -1)
     }
     id = "de_nds"
     admin_subdivision_code = "NI"
