@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - A converter can set `crs` to reproject sources in different CRS to one.
   - Writing no longer fails for date-times with more than millisecond precision; they are stored in milliseconds.
 - AT: The 2025 edition converts from the second release of that year (`2025-2`).
-- BE-VLG: The 2025 edition converts from the extraction of 13 May 2026 instead of the provisional one of June 2025, and 2026 from the extraction of 1 October 2026.
+- BE-VLG: The 2025 edition converts from the extraction of 13 May 2026 instead of the provisional one of June 2025, and 2026 from the extraction of 1 October 2026, without its eleven parcels that declare no crop.
 - AI4SF: `determination:method` is `manual`: the fields were digitised by hand, not detected by a model.
 - AI4SF-ML: The split table (`tiles_asia.gpkg`) is downloaded with the other sources; files given with `-i` need to include it.
 - DE-MV: Adds `crop:name` and `crop:name_en` from the land use code list; `crop:code` takes the list's spelling (`Wa` instead of `WA`).

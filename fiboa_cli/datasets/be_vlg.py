@@ -58,6 +58,9 @@ From 2023, the downloadable dataset of agricultural use plots will also include 
         "area_ha": "GRAF_OPP",
     }
 
+    # a few parcels of the 2026 edition declare no crop
+    column_filters = {name: lambda col: col.notna() for name in ("GWSCOD_H", "maincrop_code")}
+
     LAMBERT_72 = "EPSG:31370"
 
     def migrate(self, gdf):
