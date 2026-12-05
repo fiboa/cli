@@ -643,3 +643,12 @@ def test_redistributed_sources_keep_one_provider_and_credit_the_project(_id, cre
     assert credit not in converter.provider
     assert converter.attribution.endswith(credit)
     assert credit in converter.description
+
+
+def test_be_wal_provider_is_spw():
+    """The data comes from SPW's geoservices.wallonie.be, not the INSPIRE Geoportal."""
+    converter = Converters().load("be_wal")
+    name, url = parse_link_str(converter.provider)
+    assert name == converter.attribution == "Service public de Wallonie (SPW)"
+    assert url.startswith("https://metawal.wallonie.be/")
+    assert all(urlparse(source).netloc == "geoservices.wallonie.be" for source in converter.sources)
