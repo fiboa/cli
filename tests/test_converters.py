@@ -5,7 +5,7 @@ import pytest
 import spdx_license_list
 from shapely.geometry import Point
 from vecorel_cli.vecorel.schemas import VecorelSchema
-from vecorel_cli.vecorel.util import load_file
+from vecorel_cli.vecorel.util import load_file, parse_link_str
 
 from fiboa_cli.converters import Converters
 from fiboa_cli.fiboa.version import get_fiboa_uri
@@ -614,3 +614,41 @@ def test_no_converter_uses_the_old_hcat_attribute_names():
         for _id in c.list_ids()
     }
     assert not {k: v for k, v in old.items() if v}
+
+
+@pytest.mark.parametrize(
+    "_id, credit",
+    [
+        ("ec_lt", "EuroCrops"),
+        ("ec_lv", "EuroCrops"),
+        ("ec_nl_crop", "EuroCrops"),
+        ("ec_ro", "EuroCrops"),
+        ("ec_si", "EuroCrops"),
+        ("lt", "Europe-LAND HE Project"),
+        ("ec_at", "EuroCropsV2"),
+        ("ec_be_vlg", "EuroCropsV2"),
+        ("ec_be_wal", "EuroCropsV2"),
+        ("ec_de_bb", "EuroCropsV2"),
+        ("ec_de_nrw", "EuroCropsV2"),
+        ("ec_ee", "EuroCropsV2"),
+        ("ec_es", "EuroCropsV2"),
+        ("ec_fr", "EuroCropsV2"),
+    ],
+)
+def test_redistributed_sources_keep_one_provider_and_credit_the_project(_id, credit):
+    """STAC's providers need one name and one link; the project goes into the attribution."""
+    converter = Converters().load(_id)
+    name, url = parse_link_str(converter.provider)
+    assert url and "<" not in url and ">" not in url and "<" not in name
+    assert credit not in converter.provider
+    assert converter.attribution.endswith(credit)
+    assert credit in converter.description
+
+
+def test_be_wal_provider_is_spw():
+    """The data comes from SPW's geoservices.wallonie.be, not the INSPIRE Geoportal."""
+    converter = Converters().load("be_wal")
+    name, url = parse_link_str(converter.provider)
+    assert name == converter.attribution == "Service public de Wallonie (SPW)"
+    assert url.startswith("https://metawal.wallonie.be/")
+    assert all(urlparse(source).netloc == "geoservices.wallonie.be" for source in converter.sources)

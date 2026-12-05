@@ -25,11 +25,13 @@ allowing the operator to be identified. It is provided on an annual basis. Data 
 available to the public during the following year.
 
 The data is distributed in two ways: either at the source of the paying agency (more attributes
-but no public distribution) or at the European Commission data portal (no limitations). We use the
-free-licensed version for this converter.
+but no public distribution) or as the public version on SPW's geoservices, under CC-BY-4.0 with
+attribution to SPW. We use the public version for this converter.
     """
-    provider = "Inspire Geoportal of the European Commission <https://inspire-geoportal.ec.europa.eu/srv/eng/catalog.search#/metadata/2a0d9be0-ac3d-443e-9db0-a7cfb0f128e2>"
-    license = "No conditions apply to access and use. Distributed through Inspire guidelines <https://inspire-geoportal.ec.europa.eu/srv/eng/catalog.search#/metadata/2a0d9be0-ac3d-443e-9db0-a7cfb0f128e2>"
+    provider = "Service public de Wallonie (SPW) <https://metawal.wallonie.be/geonetwork/srv/api/records/2a0d9be0-ac3d-443e-9db0-a7cfb0f128e2>"
+    # SPW's metawal record 2a0d9be0: "Licence CC-BY 4.0 [...] à condition de citer les sources"
+    license = "CC-BY-4.0"
+    attribution = "Service public de Wallonie (SPW)"
     columns = {
         "geometry": "geometry",
         "crop_name": "crop:name",
