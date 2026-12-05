@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - Writing no longer fails for date-times with more than millisecond precision; they are stored in milliseconds.
 - AT: The 2025 edition converts from the second release of that year (`2025-2`).
 - BE-VLG: The 2025 edition converts from the extraction of 13 May 2026 instead of the provisional one of June 2025, and 2026 from the extraction of 1 October 2026, without its eleven parcels that declare no crop.
+- DE-NDS: A declared area of 0 is replaced by the area of the geometry.
+- ES-CL: Recintos without a SIGPAC reference (eleven in 2026) are left out.
+- IE: `crop:code` is numbered from the HCAT table on fiboa.org, which has the crop names of 2025; the codes of the earlier names are unchanged.
 - AI4SF: `determination:method` is `manual`: the fields were digitised by hand, not detected by a model.
 - AI4SF-ML: The split table (`tiles_asia.gpkg`) is downloaded with the other sources; files given with `-i` need to include it.
 - DE-MV: Adds `crop:name` and `crop:name_en` from the land use code list; `crop:code` takes the list's spelling (`Wa` instead of `WA`).

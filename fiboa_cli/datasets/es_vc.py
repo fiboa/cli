@@ -43,7 +43,8 @@ Geographic Information System (SIGPAC) in the Valencian Community, one edition p
         base = f"https://descargas.icv.gva.es/dcd/14_mediorural/03_pac/{self.variant}_SIGPAC_0050"
         soup = BeautifulSoup(requests.get(f"{base}").content, "html.parser")
         result = {
-            f"{base}/{e.get('href')}": ["*/RECINTO.shp"]
+            # in a folder until 2024, at the top of the archive in 2025
+            f"{base}/{e.get('href')}": ["**/RECINTO.shp"]
             for e in soup.find_all("a", href=re.compile("1403_.*RECINTOS.*"))
         }
         return result

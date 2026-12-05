@@ -38,6 +38,11 @@ Free use of the data is permitted, but commercial exploitation is prohibited.
     use_code_attribute = "USO_SIGPAC"
     variants = {str(year): str(year) for year in range(2026, 2019 - 1, -1)}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # eleven recintos of 2026 carry no reference
+        self.column_filters["C_REFREC"] = lambda col: col.notna()
+
     def download_files(self, uris, cache_folder=None):
         paths = super().download_files(uris, cache_folder)
         new = []

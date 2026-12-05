@@ -50,6 +50,8 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
             "subfield_id": {"type": "int64"},
         }
     }
+    # a few Schläge declare an area of 0
+    area_calculate_missing = True
     column_migrations = {"ANTRAGSJAH": lambda col: pd.to_datetime(col, format="%Y")}
 
     def get_columns(self, gdf):

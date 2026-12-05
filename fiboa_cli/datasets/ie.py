@@ -3,7 +3,6 @@ from vecorel_cli.conversion.admin import AdminConverterMixin
 
 from ..conversion.convert_gml import gml_assure_columns
 from ..conversion.fiboa_converter import FiboaBaseConverter
-from .commons.data import read_data_csv
 from .commons.hcat import AddHCATMixin
 
 
@@ -48,9 +47,11 @@ class IEConverter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
     def migrate(self, gdf) -> gpd.GeoDataFrame:
         # crop_name can be multiple: "crop1, crop2, crop3". We only read the main crop (first).
         gdf["crop_name"] = gdf["crop_name"].str.split(", ").str.get(0)
-        gdf = gdf[gdf["crop_name"] != "Void"]  # Exclude non-agriculture fields
+        # Exclude non-agriculture fields; 2025 spells it "void"
+        gdf = gdf[gdf["crop_name"].str.lower() != "void"]
 
-        rows = read_data_csv("ie_2023.csv")
+        # the code is the name's row in the HCAT table, which is only ever appended to
+        rows = self.get_hcat_mapping()
         mapping = {row["original_name"]: index + 1 for index, row in enumerate(rows)}
         gdf["crop_code"] = gdf["crop_name"].map(mapping)
 
