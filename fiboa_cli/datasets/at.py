@@ -11,7 +11,8 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
     # deflate stream on every SQLite seek: the 2018 edition read 85 GB out of a
     # 1.7 GB archive in 40 minutes and had still not finished reading the layer.
     variants = {
-        "2025": {BASE + "inspire_schlaege_2025-1_polygon.gpkg.zip": ["*.gpkg"]},
+        "2026": {BASE + "inspire_schlaege_2026-1_polygon.gpkg.zip": ["*.gpkg"]},
+        "2025": {BASE + "inspire_schlaege_2025-2_polygon.gpkg.zip": ["*.gpkg"]},
         "2024": {BASE + "inspire_schlaege_2024-2_polygon.gpkg.zip": ["*.gpkg"]},
         "2023": {BASE + "inspire_schlaege_2023-2_polygon.gpkg.zip": ["*.gpkg"]},
         "2022": {BASE + "inspire_schlaege_2022_polygon.gpkg.zip": ["*.gpkg"]},
@@ -26,7 +27,7 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
     short_name = "Austria"
     title = "Field boundaries for Austria"
     description = """
-**Crop Field boundaries for Austria - INVEKOS Schläge Österreich 2025.**
+**Crop Field boundaries for Austria - INVEKOS Schläge Österreich.**
 
 This layer includes all field uses recorded by the applicants, which serve as the basis for the funding process. A field
 is a contiguous area of a piece of land that is cultivated for a growing season with only one crop (field use type) and

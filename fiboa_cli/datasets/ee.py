@@ -23,7 +23,7 @@ class Convert(AddHCATMixin, FiboaBaseConverter):
             f"https://kls.pria.ee/geoserver/inspire_gsaa/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=inspire_gsaa:LU.GSAA.AGRICULTURAL_PARCELS_{year}&propertyName={ATTRIBUTES}": f"ee_gsaa_{year}.gml"
         }
         # The declared WFS layers for 2010-2015 are empty (checked 2026-08-30)
-        for year in range(2024, 2015, -1)
+        for year in range(2025, 2015, -1)
     }
     hcat_mapping_csv = "https://fiboa.org/code/ee/ee.csv"
     id = "ee"

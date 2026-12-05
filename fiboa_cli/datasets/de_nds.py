@@ -20,7 +20,7 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
                 f"UD_{year % 100}_S.shp"
             ]
         }
-        for year in range(2025, 2020, -1)
+        for year in range(2026, 2020, -1)
     }
     id = "de_nds"
     admin_subdivision_code = "NI"
@@ -50,6 +50,8 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
             "subfield_id": {"type": "int64"},
         }
     }
+    # a few Schläge declare an area of 0
+    area_calculate_missing = True
     column_migrations = {"ANTRAGSJAH": lambda col: pd.to_datetime(col, format="%Y")}
 
     def get_columns(self, gdf):
