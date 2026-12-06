@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 - The license test compares SPDX identifiers case-insensitively, so ids such as `GPL-2.0-or-later` pass.
+- EuroCrops, EuroCrops V2 and Europe-LAND converters use the national provider alone, so that its link is valid, and credit the project in the attribution and description. EC-LT's provider is the National Paying Agency, the data's owner.
+- BE-WAL: License is CC-BY-4.0, and SPW, which publishes the data, is the provider and attribution.
+- DE-BB: Attribution is geobroker's source note.
+- LV: License is CC0-1.0, per data.gov.lv.
 - ES-CAT: Records whose geometry is more than twice their declared area are dropped; they hold copies of neighbouring parcels.
 - HR: The archives' undefined GeoPackage CRS is read as Croatia TM (EPSG:3765), instead of being written out as an undefined geographic CRS around the projected coordinates.
 - LT: Crop names are spelled correctly (`Žieminiai javai` instead of `Þieminiai javai`), and pulses (`Ankštiniai javai`) and wetlands (`Šlapynės`) map to HCAT3 instead of spring cereals and spinach.
