@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - GLOCAB: Added the University of Maryland's hand-digitised GloCAB field boundaries (Brazil, Canada, Russia, Ukraine, USA), in one file with each region's mapping month (2016-2020) as the determination date, the `no_area` flag and the region's predominant crop.
 - KE-ECAAS, ZM-ECAAS: Added the crop-cut farm polygons of Pula's Bird's-Eye project (ECAAS) for Kenya and Zambia, with the source's crop names, HCAT, planting and harvest dates, season, crop condition, intercropping, harvested weight and yield.
 - NL: The 2005-2008 editions, which RVO no longer publishes, convert from a copy of their shapefiles (`--variant <year> -i "<zip>|<shapefile>"`), with fallow (`Braakland`) and the crops that have no category kept.
-- WRI-TRAZO: Added the Trazo field boundaries hand-drawn by WRI and Arizona State University in 25 South American sampling regions (2020-2024), from WRI's original GeoPackages, with the region, its year as the determination date, the basemap the annotators used and a test/train split by region in `wri_trazo_ml`; polygons a source file holds twice are kept once.
+- WRI-TRAZO: Added the Trazo field boundaries hand-drawn by WRI and Arizona State University in 25 South American sampling regions (2020-2024), from WRI's original GeoPackages, with the region, its year as the determination date, the basemap the annotators used and a test/train split by region in `wri_trazo_ml`; polygons a source file holds twice are kept once. `wri_trazo_ml` also keeps land that the source annotates twice once, for ML use (overlapping regions, fields drawn twice, copies, subdivided parents and fields drawn inside another).
 
 ### Changed
 - Updated vecorel-cli to 0.4.4:

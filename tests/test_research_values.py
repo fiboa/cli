@@ -1,5 +1,6 @@
 """Values the generic convert test does not check: dates parsed from mixed formats, the
-mapping date and area GloCAB keeps for each field, and Trazo's regions."""
+mapping date and area GloCAB keeps for each field, Trazo's regions, and the overlapping
+annotations `wri_trazo_ml` drops."""
 
 import datetime
 
@@ -83,7 +84,8 @@ def test_wri_trazo_regions(tmp_parquet_file):
     by_region = df.groupby("region")
     # chiquitania's file holds its second and third polygon twice: kept once, ids stay row numbers
     assert sorted(df.index[df["region"] == "chiquitania"]) == ["chiquitania-0", "chiquitania-1"]
-    assert by_region.size().to_dict() == {"acre": 3, "chiquitania": 2, "lowmonte": 3, "testsoy": 3}
+    # testsoy's fixture holds its first three rows and 1342 with 1346, a field drawn inside it
+    assert by_region.size().to_dict() == {"acre": 3, "chiquitania": 2, "lowmonte": 3, "testsoy": 5}
     years = by_region["determination:datetime"].first().map(lambda d: d.year).to_dict()
     assert years == {"acre": 2020, "chiquitania": 2020, "lowmonte": 2023, "testsoy": 2020}
     assert "split" not in df.columns
@@ -97,6 +99,129 @@ def test_wri_trazo_regions(tmp_parquet_file):
     assert -63 < lon < -62 and -17.5 < lat < -16.5
     lon, lat = centroids["lowmonte"]
     assert -66 < lon < -63 and -39.5 < lat < -37.5
+
+
+# real fields, renumbered: each file holds the rows named below in the source's order
+OVERLAP_FILES = (
+    # 532 with 534 drawn inside it, 1331 with 1333 in its hole, 1592 = 1537 + 1569 + 1591
+    "altoparanaAnnotations_2020.gpkg",
+    # rows 0-2, and 1346, a curved field inside 1342 that runs along half of its outline
+    "testsoyAnnotations_2020.gpkg",
+    # 1922 and its redraw 2336 (94.9% inside it), 1946 with 2350, a copy of it clipped by a
+    # chip box, 2016 and 2017, and 2362, 97% covered by 1958 and 2089
+    "testmatogrossoAnnotations_2020.gpkg",
+    # 439 (inside lowconfidences-479), 1064 (mostly under testmatogrosso-2016/2017), 1413
+    "matogrosso_brazil_confidencesAnnotations_2020.gpkg",
+    # 245 and 246 under confidences-1413, and 479, a large field mostly annotated nowhere else
+    "matogrosso_brazil_lowconfidencesAnnotations_2020.gpkg",
+    # the same field drawn twice: 632 and 1388 alike, 876 inside 4550 (which is 89% inside
+    # 876), 2444 and 3329 shifted
+    "matogrosso_brazil_lcdiAnnotations_2020.gpkg",
+    # 1422, subdivided into 596-599 for 86% of its area
+    "matogrosso_brazil_lcdibAnnotations_2020.gpkg",
+    # 1358 = 197 + 1752 but for thin strips, and 2059, a square inside 2061 along part of
+    # its outline, not cut along the chip axes, covering a fifth of it
+    "peruvianamazonAnnotations_2022.gpkg",
+)
+
+
+def test_wri_trazo_keeps_overlapping_annotations(tmp_parquet_file):
+    df = convert(tmp_parquet_file, "wri_trazo", "wri_trazo", *OVERLAP_FILES)
+    # every row of the fixtures stays (none holds a polygon twice), overlaps and all
+    assert df.groupby("region").size().to_dict() == {
+        "altoparana": 8,
+        "matogrosso_brazil_confidences": 3,
+        "matogrosso_brazil_lcdi": 6,
+        "matogrosso_brazil_lcdib": 5,
+        "matogrosso_brazil_lowconfidences": 3,
+        "peruvianamazon": 5,
+        "testmatogrosso": 9,
+        "testsoy": 5,
+    }
+    assert "split" not in df.columns
+
+
+def test_wri_trazo_ml_annotates_land_once(tmp_parquet_file):
+    import shapely
+
+    df = convert(tmp_parquet_file, "wri_trazo_ml", "wri_trazo", *OVERLAP_FILES)
+    assert sorted(df.index) == [
+        # the parent outline 1592 makes way for its subdivisions, 534 inside 532 goes, holes stay
+        "altoparana-0",
+        "altoparana-2",
+        "altoparana-3",
+        "altoparana-4",
+        "altoparana-5",
+        "altoparana-6",
+        # the test region is kept, confidences over lowconfidences where half of a field is under
+        # the other region's fields
+        "matogrosso_brazil_confidences-0",
+        "matogrosso_brazil_confidences-2",
+        # of two drawings, the one inside the other goes, otherwise the later one
+        "matogrosso_brazil_lcdi-0",
+        "matogrosso_brazil_lcdi-3",
+        "matogrosso_brazil_lcdi-5",
+        # a parent whose subdivisions cover most of it goes
+        "matogrosso_brazil_lcdib-0",
+        "matogrosso_brazil_lcdib-1",
+        "matogrosso_brazil_lcdib-2",
+        "matogrosso_brazil_lcdib-3",
+        "matogrosso_brazil_lowconfidences-2",
+        # so do 1358 and 2059, a small field inside 2061
+        "peruvianamazon-0",
+        "peruvianamazon-2",
+        "peruvianamazon-4",
+        # the original stays, its redraw, the clipped copy and the parent 2362 go
+        "testmatogrosso-0",
+        "testmatogrosso-1",
+        "testmatogrosso-2",
+        "testmatogrosso-3",
+        "testmatogrosso-4",
+        "testmatogrosso-5",
+        # 1346, a curved field inside 1342, goes
+        "testsoy-0",
+        "testsoy-1",
+        "testsoy-2",
+        "testsoy-3",
+    ]
+    holed = shapely.from_wkb(df.loc["altoparana-2", "geometry"])
+    assert sum(len(part.interiors) for part in shapely.get_parts(holed)) == 1
+
+
+def test_wri_trazo_touching_ignores_holes():
+    import shapely
+
+    from fiboa_cli.datasets.wri_trazo_ml import TOUCHING, _touches
+
+    # a 1 km square with a hole, and a field inside it along the hole's edge
+    outer = shapely.box(0, 0, 1000, 1000).difference(shapely.box(400, 400, 600, 600))
+    inner = shapely.box(300, 400, 400, 600)
+    assert not _touches(inner, outer, TOUCHING)
+    # along the outer edge, it does
+    assert _touches(shapely.box(0, 400, 100, 600), outer, TOUCHING)
+
+
+def test_wri_trazo_clipped_copies_follow_the_chip_axes():
+    import pyproj
+    import shapely
+    from shapely import affinity
+
+    from fiboa_cli.conversion.fiboa_converter import EQUAL_AREA_CRS
+    from fiboa_cli.datasets.wri_trazo_ml import _is_clipped
+
+    # a 1 km field near Cuiabá in the equal-area CRS, and a corner of it
+    x, y = pyproj.Transformer.from_crs("EPSG:4326", EQUAL_AREA_CRS, always_xy=True).transform(
+        -56, -15
+    )
+    field = shapely.box(x, y, x + 1000, y + 1000)
+    corner = shapely.box(x, y, x + 300, y + 300)
+    assert _is_clipped(corner, field, "acre")
+    # turned by 30°, the cut no longer follows the chip axes
+    turned = affinity.rotate(shapely.GeometryCollection([field, corner]), 30, origin=(x, y))
+    assert not _is_clipped(turned.geoms[1], turned.geoms[0], "acre")
+    # unless it is too short to tell (under 20 m)
+    tiny = affinity.rotate(shapely.box(x, y, x + 8, y + 8), 30, origin=(x, y))
+    assert _is_clipped(tiny, turned.geoms[0], "acre")
 
 
 def test_wri_trazo_ml_splits_by_region(tmp_parquet_file):
