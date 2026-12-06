@@ -4,7 +4,9 @@ from fiboa_cli.conversion.fiboa_converter import FiboaBaseConverter
 
 BASE = "https://inspire.lfrz.gv.at/009501/ds/"
 # the last edition of each year
-EDITIONS = ("2026-1", "2025-2", "2024-2", "2023-2", "2022", "2021", "2020", "2019")
+EDITIONS = ("2026-1", "2025-2", "2024-2", "2023-2", "2022-2") + tuple(
+    str(year) for year in range(2021, 2014, -1)
+)
 
 
 class Converter(AdminConverterMixin, FiboaBaseConverter):

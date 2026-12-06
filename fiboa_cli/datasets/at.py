@@ -15,7 +15,7 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
         "2025": {BASE + "inspire_schlaege_2025-2_polygon.gpkg.zip": ["*.gpkg"]},
         "2024": {BASE + "inspire_schlaege_2024-2_polygon.gpkg.zip": ["*.gpkg"]},
         "2023": {BASE + "inspire_schlaege_2023-2_polygon.gpkg.zip": ["*.gpkg"]},
-        "2022": {BASE + "inspire_schlaege_2022_polygon.gpkg.zip": ["*.gpkg"]},
+        "2022": {BASE + "inspire_schlaege_2022-2_polygon.gpkg.zip": ["*.gpkg"]},
         "2021": {BASE + "inspire_schlaege_2021_polygon.gpkg.zip": ["*.gpkg"]},
         "2020": {BASE + "inspire_schlaege_2020_polygon.gpkg.zip": ["*.gpkg"]},
         "2019": {BASE + "inspire_schlaege_2019_polygon.gpkg.zip": ["*.gpkg"]},
