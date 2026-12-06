@@ -482,6 +482,8 @@ names_from_table = {"ec_lv", "ec_si", "es", "fr", "it_1", "lv", "pt", "se"}
 # The rows a converter keeps, where its fixture holds rows to drop
 row_counts = {
     "es_cat#2024": 20,
+    # the crop groups among the fixture's 100 parcels, once their names are repaired
+    "ec_lt": 44,
 }
 
 # The smallest field (m²) a converter keeps, where the fixture holds a smaller sliver
