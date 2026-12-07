@@ -91,7 +91,7 @@ def test_rest_query_params(monkeypatch, tmp_folder):
 
     monkeypatch.setattr(gpd, "read_file", fake_read_file)
 
-    list(converter.get_data([converter.rest_base_url]))
+    list(converter.get_data([(converter.rest_base_url, converter.rest_base_url)]))
 
     assert len(requested) == 1, "Expected exactly one page"
     query = parse_qs(urlparse(requested[0]).query)

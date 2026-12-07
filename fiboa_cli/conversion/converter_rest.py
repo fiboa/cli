@@ -79,7 +79,8 @@ class EsriRESTConverterMixin:
         # Read-data will just stream all pages of rest-service
         if next(iter(uris), "").startswith("REST"):
             self.cache_folder = cache_folder
-            return list(uris.values())
+            # (path, uri) pairs like BaseConverter.download_files(), which read_data() unpacks
+            return [(url, url) for url in uris.values()]
 
         # This happens when input_file param is used
         return super().download_files(uris, cache_folder)
@@ -103,7 +104,8 @@ class EsriRESTConverterMixin:
         return gdf.loc[:, ~gdf.columns.duplicated()]
 
     def get_data(self, paths, **kwargs):
-        if not (isinstance(paths[0], str) and paths[0].startswith("http")):
+        base_url, _ = paths[0]  # loop over paths to support more than 1 source
+        if not base_url.startswith("http"):
             # This happens when the input_file param is used. Pages are read with the same
             # gpd.read_file() call as the REST branch below, deliberately rather than through
             # super().get_data(), for two reasons: Esri JSON carries a .json extension but is
@@ -115,7 +117,6 @@ class EsriRESTConverterMixin:
                 yield self._unqualify(gpd.read_file(path)), path, uri, None
             return
 
-        base_url = paths[0]  # loop over paths to support more than 1 source
         source_fs = get_fs(
             base_url, client_kwargs={"timeout": aiohttp.ClientTimeout(total=REST_TIMEOUT)}
         )
