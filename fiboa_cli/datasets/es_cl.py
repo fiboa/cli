@@ -40,10 +40,13 @@ Free use of the data is permitted, but commercial exploitation is prohibited.
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # eleven recintos of 2026 carry no reference
+        # a few recintos carry no reference
         self.column_filters["C_REFREC"] = lambda col: col.notna()
 
     def download_files(self, uris, cache_folder=None):
+        # every campaign names its archives by province alone
+        if cache_folder:
+            cache_folder = os.path.join(cache_folder, self.variant)
         paths = super().download_files(uris, cache_folder)
         new = []
         for path, uri in paths:
