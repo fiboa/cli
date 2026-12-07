@@ -166,6 +166,9 @@ extra_convert_parameters = {
     "se": {"variant": "2023"},
     "si": {"variant": "2023"},
     "be_vlg": {"variant": "2023"},
+    "at": {"variant": "2025"},
+    "at_block": {"variant": "2021"},
+    "ie": {"variant": "2024"},
     "de_he": _input_files("de_he", "de_he.json"),
     # the older layers publish no land cover class and no declared area
     "de_he#2023": {"variant": "2023", **_input_files("de_he", "de_he_2023.json")},

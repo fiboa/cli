@@ -382,7 +382,7 @@ def test_es_cl_defaults_to_the_latest_campaign():
     """ES-CL used to choose its year in get_urls(), after the determination is set."""
     from fiboa_cli.datasets.es_cl import ESCLConverter
 
-    assert _determination(ESCLConverter(), None) == "2025-01-01T00:00:00Z"
+    assert _determination(ESCLConverter(), None) == "2026-01-01T00:00:00Z"
 
 
 def test_a_variant_without_crops_drops_the_crop_promises():

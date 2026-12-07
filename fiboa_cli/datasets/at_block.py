@@ -2,19 +2,24 @@ from vecorel_cli.conversion.admin import AdminConverterMixin
 
 from fiboa_cli.conversion.fiboa_converter import FiboaBaseConverter
 
+BASE = "https://inspire.lfrz.gv.at/009501/ds/"
+# the last edition of each year
+EDITIONS = ("2026-1", "2025-2", "2024-2", "2023-2", "2022-2") + tuple(
+    str(year) for year in range(2021, 2014, -1)
+)
+
 
 class Converter(AdminConverterMixin, FiboaBaseConverter):
-    sources = {
-        "https://inspire.lfrz.gv.at/009501/ds/inspire_referenzen_2021_polygon.gpkg.zip": [
-            "INSPIRE_REFERENZEN_2021_POLYGON.gpkg"
-        ]
+    variants = {
+        edition[:4]: {f"{BASE}inspire_referenzen_{edition}_polygon.gpkg.zip": ["*.gpkg"]}
+        for edition in EDITIONS
     }
     id = "at_block"
     country = "AT"
     short_name = "Austria (blocks)"
     title = "Field blocks for Austria"
     description = """
-**Field boundaries for Austria - INVEKOS Referenzen Österreich 2021.**
+**Field boundaries for Austria - INVEKOS Referenzen Österreich.**
 
 The layer includes all reference parcels ("Referenzparzellen") defined by the paying agency Agrarmarkt Austria and recorded landscape elements (landscape element layers) within the meaning of Art. 5 of Regulation (EU) No. 640/2014 and Regulation of the competent federal ministry with horizontal rules for the area of the Common Agricultural Policy (Horizontal CAP Regulation) StF: Federal Law Gazette II No. 100/2015.
 

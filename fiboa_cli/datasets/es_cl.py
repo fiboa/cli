@@ -13,7 +13,7 @@ class ESCLConverter(ESBaseConverter):
     short_name = "Spain Castilla y León"
     title = "Spain Castile and León Crop fields"
     description = """
-Official SIGPAC land plans for the years 2019 to 2025.
+Official SIGPAC land plans for the years 2019 to 2026.
 
 Source: SIGPAC (FEGA) database. The Land Consolidation Replacement Farms are included,
 not updated in the SIGPAC published in the Viewer.
@@ -36,7 +36,12 @@ Free use of the data is permitted, but commercial exploitation is prohibited.
         "crop:name_en": "crop:name_en",
     }
     use_code_attribute = "USO_SIGPAC"
-    variants = {str(year): str(year) for year in range(2025, 2019 - 1, -1)}
+    variants = {str(year): str(year) for year in range(2026, 2019 - 1, -1)}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # eleven recintos of 2026 carry no reference
+        self.column_filters["C_REFREC"] = lambda col: col.notna()
 
     def download_files(self, uris, cache_folder=None):
         paths = super().download_files(uris, cache_folder)

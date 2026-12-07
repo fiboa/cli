@@ -12,8 +12,8 @@ class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
     variants = {
         str(k): {PREFIX + v: ["*.gpkg"]}
         for k, v in (
-            (2026, "agpa_2026_2026-06-02_public.zip"),
-            (2025, "Landbouwgebruikspercelen_2025_-_Voorlopig_(extractie_02-06-2025)_GPKG.zip"),
+            (2026, "agpa_2026_2026-10-01_public.zip"),
+            (2025, "agpa_2025_2026-05-13_public.zip"),
             (2024, "Landbouwgebruikspercelen_2024_-_Definitief_(extractie_27-03-2025)_GPKG.zip"),
             (2023, "Landbouwgebruikspercelen_2023_-_Definitief_(extractie_28-03-2024)_GPKG.zip"),
             (2022, "Landbouwgebruikspercelen_2022_-_Definitief_(extractie_26-06-2023)_GPKG.zip"),
@@ -57,6 +57,9 @@ From 2023, the downloadable dataset of agricultural use plots will also include 
         "maincrop_title": "GWSNAM_H",
         "area_ha": "GRAF_OPP",
     }
+
+    # a few parcels of the 2026 edition declare no crop
+    column_filters = {name: lambda col: col.notna() for name in ("GWSCOD_H", "maincrop_code")}
 
     LAMBERT_72 = "EPSG:31370"
 
