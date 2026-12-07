@@ -120,11 +120,11 @@ def service(monkeypatch):
 
 def _read(converter, cache, service=None):
     converter.cache_folder = str(cache)
-    return list(converter.get_data([BASE_URL]))
+    return list(converter.get_data([(BASE_URL, BASE_URL)]))
 
 
 def test_runs_without_a_cache_folder(service):
-    pages = list(RESTConverter().get_data([BASE_URL]))
+    pages = list(RESTConverter().get_data([(BASE_URL, BASE_URL)]))
 
     assert [len(data) for data, *_ in pages] == [2, 2, 1]
 
@@ -466,5 +466,16 @@ def test_retries_are_given_up_after_the_backoff(monkeypatch):
 
 def test_download_files_passes_the_rest_url_through(tmp_path):
     converter = RESTConverter()
-    assert converter.download_files({"REST": BASE_URL}, str(tmp_path)) == [BASE_URL]
+    assert converter.download_files({"REST": BASE_URL}, str(tmp_path)) == [(BASE_URL, BASE_URL)]
     assert converter.cache_folder == str(tmp_path)
+
+
+def test_read_data_reads_the_rest_service(service, tmp_path):
+    # read_data() unpacks every source into (path, uri), as vecorel-cli 0.4.3 began
+    # to do to pick out side files, so the REST source must be such a pair too
+    converter = RESTConverter()
+    paths = converter.download_files({"REST": BASE_URL}, str(tmp_path))
+
+    gdf = converter.read_data(paths)
+
+    assert sorted(gdf["OBJECTID"]) == FEATURE_IDS
