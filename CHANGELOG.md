@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - `fiboa merge` no longer fails on schemas with different enums or limits: it joins them so that the data of every merged dataset stays valid, and only keeps a property required if every dataset requires it.
   - A converter can set `crs` to reproject sources in different CRS to one.
   - Writing no longer fails for date-times with more than millisecond precision; they are stored in milliseconds.
-- AT, AT-BLOCK: The 2022 and 2025 editions convert from the second release of their year (`2022-2`, `2025-2`).
+- AT: The 2022 and 2025 editions convert from the second release of their year (`2022-2`, `2025-2`).
 - BE-VLG: The 2025 edition converts from the extraction of 13 May 2026 instead of the provisional one of June 2025, and 2026 from the extraction of 1 October 2026, without its eleven parcels that declare no crop.
 - ES-CL: Recintos without a SIGPAC reference (eleven in 2026) are left out.
 - IE: `crop:code` is numbered from the HCAT table on fiboa.org, which has the crop names of 2025; the codes of the earlier names are unchanged.
