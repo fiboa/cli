@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - LV: License is CC0-1.0, per data.gov.lv.
 - ES-CAT: Records whose geometry is more than twice their declared area are dropped; they hold copies of neighbouring parcels.
 - HR: The archives' undefined GeoPackage CRS is read as Croatia TM (EPSG:3765), instead of being written out as an undefined geographic CRS around the projected coordinates.
+- HR: Parcels whose `perim` is 0 (one in 2012-2017, two more in 2012) get their perimeter measured from the geometry in Croatia TM, so 2012-2015 and 2017 pass validation.
 - LT: Crop names are spelled correctly (`Žieminiai javai` instead of `Þieminiai javai`), and pulses (`Ankštiniai javai`) and wetlands (`Šlapynės`) map to HCAT3 instead of spring cereals and spinach.
 - NL: Crop codes RVO gave a new crop (657, 1926, 1927, 1932-1935) get an `o` suffix in the editions before the new meaning (`1934o`); `crop:code` is always a string.
 - PT: Crop codes that 2021 writes without leading zeros (`22`) and 2023's padded crop names and codes get their crop name and HCAT class.

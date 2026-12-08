@@ -109,4 +109,12 @@ and supporting sustainable land use practices.
         # only the weekly land_parcels.gpkg (given with -i) has none.
         if "id" not in gdf.columns:
             gdf["id"] = gdf.index
+
+        # A few valid polygons have a perim of 0 (parcel 2906262 in 2012-2017, two
+        # more in 2012), which metrics:perimeter does not allow: measure them instead.
+        if "perim" in gdf.columns:
+            zero = gdf["perim"] <= 0
+            if zero.any():
+                measured = gdf.geometry[zero].to_crs(self.ARCHIVE_CRS).length
+                gdf.loc[zero, "perim"] = measured
         return super().migrate(gdf)
