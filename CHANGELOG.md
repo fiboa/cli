@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - WRI-TRAZO: Added the Trazo field boundaries hand-drawn by WRI and Arizona State University in 25 South American sampling regions (2020-2024), from WRI's original GeoPackages, with the region, its year as the determination date, the basemap the annotators used and a test/train split by region in `wri_trazo_ml`; polygons a source file holds twice are kept once. `wri_trazo_ml` also keeps land that the source annotates twice once, for ML use (overlapping regions, fields drawn twice, copies, subdivided parents and fields drawn inside another).
 
 ### Changed
+- Updated vecorel-cli to 0.4.5: Downloads are cached in a subfolder per source folder, so that converters whose sources name their files alike in every year (ES-CL, ES-PV) no longer read another year from the cache. Existing caches are not reused.
 - Updated vecorel-cli to 0.4.4:
   - A converter can list tables to join (e.g. a CSV) in `side_files` and read them with `read_side_file()`.
   - A converter can list the parts of a shapefile (`.shx`, `.dbf`, `.prj`, ...) in `sources` one by one.

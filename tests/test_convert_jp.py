@@ -10,6 +10,7 @@ import shutil
 
 import pytest
 from vecorel_cli.conversion.base import BaseConverter
+from vecorel_cli.vecorel.util import folder_hash_from_uri
 
 from fiboa_cli.datasets import jp
 
@@ -59,9 +60,10 @@ def setup(monkeypatch, tmp_path):
     def download_files(self, uris, cache_folder=None, **kwargs):
         downloads.append((dict(uris), kwargs))
         paths = []
-        for name in uris.values():
-            path = tmp_path / "cache" / name
+        for uri, name in uris.items():
+            path = tmp_path / "cache" / folder_hash_from_uri(uri) / name
             if not path.exists():
+                path.parent.mkdir(exist_ok=True)
                 shutil.copy(FIXTURE, path)
             paths.append(str(path))
         return paths
@@ -78,9 +80,15 @@ def maff(pref):
     return f"{jp.BASE}/2026/2026_{pref}.zip"
 
 
+def seed(cache, pref):
+    folder = cache / folder_hash_from_uri(maff(pref))
+    folder.mkdir(exist_ok=True)
+    shutil.copy(FIXTURE, folder / f"jp_fude_2026_{pref}.zip")
+
+
 def test_signs_the_missing_files_only(setup):
     converter, api, downloads, cache = setup
-    shutil.copy(FIXTURE, cache / "jp_fude_2026_01.zip")
+    seed(cache, "01")
     uris = {maff("01"): "jp_fude_2026_01.zip", maff("13"): "jp_fude_2026_13.zip"}
 
     paths = converter.download_files(uris, str(cache))
@@ -121,7 +129,7 @@ def test_signs_everything_when_nothing_is_cached(setup):
 
 def test_a_complete_cache_needs_no_api(setup):
     converter, api, downloads, cache = setup
-    shutil.copy(FIXTURE, cache / "jp_fude_2026_13.zip")
+    seed(cache, "13")
 
     converter.download_files({maff("13"): "jp_fude_2026_13.zip"}, str(cache))
 
