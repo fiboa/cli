@@ -4764,8 +4764,8 @@ packages:
   timestamp: 1763918099466
 - pypi: ./
   name: fiboa-cli
-  version: 0.30.0
-  sha256: 7b2d67155101889f53000b9a6354e1a0f3ce2a7498a0fe4e18d5fb20b4e34220
+  version: 0.31.0
+  sha256: 154f6603995e5f33490ac41b9cabae872534eed216c9ccb5bb18f24573ecea30
   requires_dist:
   - vecorel-cli==0.4.5
   - beautifulsoup4>=4.12

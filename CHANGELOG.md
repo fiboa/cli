@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [v0.31.0] - 2026-12-08
+
 ### Added
 - New editions: AT 2026, AT-BLOCK 2015-2020 and 2022-2026 (one variant per year; the default is 2026 instead of 2021), DE-NDS 2026, EE 2025, ES-AN 2026, ES-CL 2026, ES-VC 2025, FR 2025 and IE 2025.
 - GLOCAB: Added the University of Maryland's hand-digitised GloCAB field boundaries (Brazil, Canada, Russia, Ukraine, USA), in one file with each region's mapping month (2016-2020) as the determination date, the `no_area` flag and the region's predominant crop.
@@ -15,8 +17,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - WRI-TRAZO: Added the Trazo field boundaries hand-drawn by WRI and Arizona State University in 25 South American sampling regions (2020-2024), from WRI's original GeoPackages, with the region, its year as the determination date, the basemap the annotators used and a test/train split by region in `wri_trazo_ml`; polygons a source file holds twice are kept once. `wri_trazo_ml` also keeps land that the source annotates twice once, for ML use (overlapping regions, fields drawn twice, copies, subdivided parents and fields drawn inside another).
 
 ### Changed
-- Updated vecorel-cli to 0.4.5: Downloads are cached in a subfolder per source folder, so that converters whose sources name their files alike in every year (ES-CL, ES-PV) no longer read another year from the cache. Existing caches are not reused.
-- Updated vecorel-cli to 0.4.4:
+- Updated vecorel-cli to 0.4.5:
   - A converter can list tables to join (e.g. a CSV) in `side_files` and read them with `read_side_file()`.
   - A converter can list the parts of a shapefile (`.shx`, `.dbf`, `.prj`, ...) in `sources` one by one.
   - Converters no longer fail on GeoJSON features without a top-level `id`.
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - `fiboa merge` no longer fails on schemas with different enums or limits: it joins them so that the data of every merged dataset stays valid, and only keeps a property required if every dataset requires it.
   - A converter can set `crs` to reproject sources in different CRS to one.
   - Writing no longer fails for date-times with more than millisecond precision; they are stored in milliseconds.
+  - Downloads are cached in a subfolder per source folder, so that converters whose sources name their files alike in every year (ES-CL, ES-PV) no longer read another year from the cache. Existing caches are not reused.
 - AT: The 2022 and 2025 editions convert from the second release of their year (`2022-2`, `2025-2`).
 - BE-VLG: The 2025 edition converts from the extraction of 13 May 2026 instead of the provisional one of June 2025, and 2026 from the extraction of 1 October 2026, without its eleven parcels that declare no crop.
 - ES-CL: Recintos without a SIGPAC reference (eleven in 2026) are left out.
@@ -674,7 +676,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 - First release
 
-[Unreleased]: <https://github.com/fiboa/cli/compare/v0.30.0...main>
+[Unreleased]: <https://github.com/fiboa/cli/compare/v0.31.0...main>
+[v0.31.0]: <https://github.com/fiboa/cli/compare/v0.30.0...v0.31.0>
 [v0.30.0]: <https://github.com/fiboa/cli/compare/v0.21.0...v0.30.0>
 [v0.21.0]: <https://github.com/fiboa/cli/compare/v0.20.3...v0.21.0>
 [v0.20.3]: <https://github.com/fiboa/cli/compare/v0.20.2...v0.20.3>
