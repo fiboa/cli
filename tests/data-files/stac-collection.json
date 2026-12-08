@@ -19,8 +19,8 @@
       "roles": ["data"],
       "href": "file://C:/Dev/fiboa-cli/tests/data-files/fiboa-example.json",
       "processing:software": {
-        "fiboa-cli": "0.30.0",
-        "vecorel-cli": "0.4.2"
+        "fiboa-cli": "0.31.0",
+        "vecorel-cli": "0.4.5"
       },
       "type": "application/geo+json"
     }
