@@ -71,5 +71,5 @@ The rows were selected from the real archives by these criteria rather than with
 ## Compression
 
 The real 2017-2022 archives are Deflate64, which python's `zipfile` cannot read. The 2022
-fixture is Deflate64 too, recompressed with `python to_deflate64.py 2022.zip`, so the tests
+fixture is Deflate64 too, recompressed with `python to_deflate64.py 591261879d9add9c/2022.zip`, so the tests
 extract the format IFAP publishes; the other fixtures are plain Deflate.

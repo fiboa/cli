@@ -6,6 +6,7 @@ import pandas as pd
 import pyogrio
 import requests
 from vecorel_cli.conversion.duckdb import DuckDBBaseConverter
+from vecorel_cli.vecorel.util import folder_hash_from_uri
 
 from ..conversion.fiboa_converter import FiboaBaseConverter
 
@@ -72,7 +73,8 @@ current conditions. Fude Polygons are created for the purpose of roughly indicat
         cache_fs, cache_folder = self.get_cache(cache_folder)
         paths = []
         for uri, name in uris.items():
-            if uri.startswith(BASE) and not cache_fs.exists(os.path.join(cache_folder, name)):
+            cached = os.path.join(cache_folder, folder_hash_from_uri(uri), name)
+            if uri.startswith(BASE) and not cache_fs.exists(cached):
                 uri = self.sign([uri])[uri]
             for path in super().download_files({uri: name}, cache_folder, **kwargs):
                 paths.append(

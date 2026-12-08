@@ -2,14 +2,15 @@ from vecorel_cli.conversion.admin import AdminConverterMixin
 
 from fiboa_cli.conversion.fiboa_converter import FiboaBaseConverter
 
-RECORD = "https://zenodo.org/api/records/7315090/files"
+RECORD = "https://zenodo.org/records/7315090/files"
 
 
 class IndiaConverter(AdminConverterMixin, FiboaBaseConverter):
     area_is_in_ha = False
-    # The record's files one by one: its files-archive also bundles the 256 MB model weights
+    # The record's files one by one: its files-archive also bundles the 256 MB model weights.
+    # The parts share a URL folder, so that they are cached next to each other.
     sources = {
-        f"{RECORD}/india_10k_fields.{ext}/content": f"india_10k_fields.{ext}"
+        f"{RECORD}/india_10k_fields.{ext}?download=1": f"india_10k_fields.{ext}"
         for ext in ("shp", "shx", "dbf", "prj", "cpg")
     }
     id = "in_10k"

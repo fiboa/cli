@@ -2,10 +2,12 @@
 
 import geopandas as gpd
 from shapely.geometry import Point
+from vecorel_cli.vecorel.util import folder_hash_from_uri
 
 from fiboa_cli.datasets.hr import Converter
 
-FIXTURE = "tests/data-files/convert/hr/arkod_31_12_2024.gpkg"
+URL = Converter.variants["2024"]
+FIXTURE = f"tests/data-files/convert/hr/{folder_hash_from_uri(URL)}/arkod_31_12_2024.gpkg"
 
 
 def test_variants_are_the_year_end_archives_2011_to_2025():

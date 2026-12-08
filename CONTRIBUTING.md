@@ -55,6 +55,9 @@ setup. The guidelines below collect what reviews ask for most often.
 
 - Add a small fixture of real source data and register it in [test_convert.py](tests/test_convert.py)
   instead of writing custom tests for each converter.
+- The test reads a fixture from the download cache, `tests/data-files/convert/<id>/<hash>/<file>`,
+  where `<hash>` is `folder_hash_from_uri()` of the source URL, or from `input_files`. Without a
+  fixture there, the test downloads the real source.
 - Keep tests proportionate, and make sure they cover what they claim to.
 
 ## Changelog and pull requests

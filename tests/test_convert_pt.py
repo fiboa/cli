@@ -12,6 +12,7 @@ import pyarrow.parquet as pq
 import pyogrio
 from loguru import logger
 from pytest import fixture, mark, raises
+from vecorel_cli.vecorel.util import folder_hash_from_uri
 
 from fiboa_cli.convert import ConvertData
 from fiboa_cli.datasets import pt
@@ -20,6 +21,12 @@ PT = "tests/data-files/convert/pt"
 FIXTURE_ROWS = {"2017": 480, "2018": 385, "2019": 360}
 # fields the 2018 fixture has in both Norte_N and Norte_S
 DUPLICATED_IN_2018 = 30
+
+
+def _cached(year):
+    """The cache folder of the year's archive, named by a hash of its source folder."""
+    (url,) = pt.PTConverter.variants[year]
+    return f"{PT}/{folder_hash_from_uri(url)}"
 
 
 def _load_mapping(csv_file=None, url=None):
@@ -74,7 +81,8 @@ def test_ids_are_unique_across_the_edition(converted, variant):
 
 def test_2018_drops_exactly_the_duplicated_rows(converted):
     rows_read = sum(
-        pyogrio.read_info(f"{PT}/extracted.2018/{m}")["features"] for m in pt.MEMBERS["2018"]
+        pyogrio.read_info(f"{_cached('2018')}/extracted.2018/{m}")["features"]
+        for m in pt.MEMBERS["2018"]
     )
     assert rows_read - len(converted["2018"]) == DUPLICATED_IN_2018
 
@@ -89,7 +97,7 @@ def test_an_undeclared_member_overlap_shows_as_suffixed_ids(tmp_path):
 def test_2017_island_rows_survive_without_a_source_identifier(converted):
     df = converted["2017"]
     islands = sum(
-        pyogrio.read_info(f"{PT}/extracted.2017/Ocupacoes_solo_{r}.shp")["features"]
+        pyogrio.read_info(f"{_cached('2017')}/extracted.2017/Ocupacoes_solo_{r}.shp")["features"]
         for r in ("RAA", "RAM")
     )
     synthesised = df["id"].astype("int64") >= pt.ISLAND_ID_BASE
@@ -112,7 +120,9 @@ def test_2017_island_ids_follow_the_declared_sort(converted):
     # RAA is numbered first, then RAM; within a file the ids ascend with PAR_NUM
     start = 0
     for region in ("RAA", "RAM"):
-        rows = pyogrio.read_info(f"{PT}/extracted.2017/Ocupacoes_solo_{region}.shp")["features"]
+        rows = pyogrio.read_info(f"{_cached('2017')}/extracted.2017/Ocupacoes_solo_{region}.shp")[
+            "features"
+        ]
         block = islands[(islands["n"] >= start) & (islands["n"] < start + rows)]
         assert len(block) == rows
         assert block.sort_values("n")["block_id"].is_monotonic_increasing
@@ -129,7 +139,9 @@ def test_2017_island_ids_follow_the_declared_sort(converted):
 )
 def test_projected_members_still_get_an_area(converted, variant, member):
     """The only files published in EPSG:3763; the area is measured after reprojection."""
-    assert pyogrio.read_info(f"{PT}/extracted.{variant}/{member}")["crs"] == "EPSG:3763"
+    assert (
+        pyogrio.read_info(f"{_cached(variant)}/extracted.{variant}/{member}")["crs"] == "EPSG:3763"
+    )
     area = converted[variant]["metrics:area"]
     assert area.notna().all()
     # square metres, not hectares or degrees
@@ -174,7 +186,7 @@ def test_block_id_is_an_integer(converted, variant):
 
 def test_2022_extracts_the_deflate64_archive(tmp_path):
     """The published 2017-2022 archives are Deflate64, and so is this fixture."""
-    archive = f"{PT}/2022.zip"
+    archive = f"{_cached('2022')}/2022.zip"
     with zipfile.ZipFile(archive) as zf:
         assert {info.compress_type for info in zf.infolist()} == {9}
     # an empty cache, so the archive is extracted
@@ -189,7 +201,7 @@ def test_2022_extracts_the_deflate64_archive(tmp_path):
 
 def _fixture_crop_codes(year, folder):
     """Each field's crop code, looked up in the crop table without the converter."""
-    with zipfile.ZipFile(f"{PT}/{year}.zip") as zf:
+    with zipfile.ZipFile(f"{_cached(year)}/{year}.zip") as zf:
         zf.extractall(folder)
     ids = pd.concat(
         pyogrio.read_dataframe(path, columns=["OSA_ID"], read_geometry=False)["OSA_ID"]
