@@ -82,6 +82,15 @@ def test_which_crs_measures_length_in_place(crs, expected):
     assert FiboaBaseConverter._crs_measures_length(geometry) is expected
 
 
+def test_a_distortion_off_the_meridians_and_parallels_counts():
+    # at 30°E, 40°N, EPSG:3035 scales meridians and parallels within 0.11%,
+    # but lengths in other directions by up to 1.26%
+    field = box(30.0, 40.0, 30.002, 40.001)
+    geometry = gpd.GeoSeries([field], crs="EPSG:4326").to_crs("EPSG:3035")
+
+    assert FiboaBaseConverter._crs_measures_length(geometry) is False
+
+
 def test_a_published_perimeter_is_kept(tmp_parquet_file):
     result = _convert(
         tmp_parquet_file,

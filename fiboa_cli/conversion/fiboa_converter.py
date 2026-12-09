@@ -166,7 +166,9 @@ class FiboaBaseConverter(BaseConverter):
         factors = FiboaBaseConverter._scale_factors(geometry)
         if factors is None:
             return False
-        scales = [*factors.meridional_scale, *factors.parallel_scale]
+        # the extremes in any direction: where meridians and parallels are not perpendicular
+        # (e.g. EPSG:3035 away from its centre), their scales miss the largest distortion
+        scales = [*factors.tissot_semimajor, *factors.tissot_semiminor]
         return max(abs(s - 1) for s in scales) <= LENGTH_DISTORTION_TOLERANCE
 
     @staticmethod
