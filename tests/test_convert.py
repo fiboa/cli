@@ -160,6 +160,7 @@ extra_convert_parameters = {
     **{f"pt#{year}": {"variant": year} for year in PT_EDITIONS},
     # the fixture archive holds the 2024 edition only; the published one holds both
     "lt": {"variant": "2024"},
+    # the fixture's first three parcels have a perim of 0, as some do in 2012-2017
     "hr": {"variant": "2024"},
     # the fixture is the 2023 file; the converter's default is the newest edition
     "fi": {"variant": "2023"},
@@ -482,6 +483,10 @@ fully_mapped = {"de_bb", "ke_ecaas", "zm_ecaas"}
 # Converters whose source has crop codes only: crop:name comes from the code list
 names_from_table = {"ec_lv", "ec_si", "es", "fr", "it_1", "lv", "pt", "se"}
 
+# Conversions whose output is known to be invalid, until https://github.com/fiboa/cli/issues/373
+# is fixed: they lack crop:code or crop:code_list, which the crop extension requires
+invalid_outputs = {"bg", "bg#2022", "de_fusion_ml", "de_he#2023", "sk", "sk#2018"}
+
 # The rows a converter keeps, where its fixture holds rows to drop
 row_counts = {
     "es_cat#2024": 20,
@@ -534,7 +539,11 @@ def test_converter(load_mapping_mock, capsys, tmp_parquet_file, converter):
     if error:
         raise AssertionError(f"Found error in output: '{error.group(0)}'\n\n{output}")
 
-    ValidateData().validate(tmp_parquet_file)
+    result = ValidateData().validate(tmp_parquet_file)
+    if converter in invalid_outputs:
+        assert not result.is_valid(), f"{converter} is valid now, remove it from invalid_outputs"
+    else:
+        assert result.is_valid(), f"{converter}: {result.errors}"
 
     # metres declared as degrees, e.g. under an undefined GeoPackage SRS
     gdf = gpd.read_parquet(tmp_parquet_file, columns=["geometry"])

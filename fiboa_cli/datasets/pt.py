@@ -3,7 +3,6 @@ import re
 import unicodedata
 
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 import pyogrio
 from vecorel_cli.conversion.admin import AdminConverterMixin
@@ -150,21 +149,6 @@ def read_crop_table(path):
     return df[df["OSA_ID"] != 0].astype({"OSA_ID": "int64"})
 
 
-def perimeter_metres(geometry):
-    """Measured in each feature's UTM zone: EPSG:6933 distorts lengths by up to ±10% and
-    Portugal spans zones 25N to 29N."""
-    x = geometry.representative_point().x.to_numpy(dtype="float64")
-    # rows without a geometry stay NaN; the base converter drops them
-    located = np.isfinite(x)
-    zones = np.zeros(len(x), dtype="int64")
-    zones[located] = 32600 + (np.floor((x[located] + 180) / 6) + 1).astype("int64")
-    out = np.full(len(x), np.nan)
-    for zone in np.unique(zones[located]):
-        in_zone = zones == zone
-        out[in_zone] = geometry[in_zone].to_crs(f"EPSG:{zone}").length.to_numpy()
-    return out
-
-
 class PTConverter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
     id = "pt"
     title = "Field boundaries for Portugal"
@@ -257,10 +241,10 @@ class PTConverter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
             gdf = self._to_2023_layout(gdf)
 
         # Shape_* are in degrees: 2025 is published in WGS 84, 2017-2022 are reprojected to it.
-        # The base converter measures the area (area_calculate_missing).
+        # The base converter measures them (area_calculate_missing, perimeter_calculate_missing).
         if gdf.crs is not None and gdf.crs.is_geographic:
             gdf = gdf.drop(columns=["Shape_Area"], errors="ignore")
-            gdf["Shape_Length"] = perimeter_metres(gdf.geometry)
+            gdf["Shape_Length"] = float("nan")
 
         # float ids would stringify as "1.0"
         for column in ("OSA_ID", "CUL_ID"):
