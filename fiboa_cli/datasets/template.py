@@ -85,6 +85,9 @@ but ensure it is _not_ indented within the triple quotes.
     # metrics:area is measured from the geometry for every row if no column maps to it,
     # and otherwise for the rows where the source value is empty or 0. Set False to opt out.
     # area_calculate_missing = True
+    # metrics:perimeter is measured from the geometry for the rows where the column mapped
+    # to it is empty or 0. Set False to opt out.
+    # perimeter_calculate_missing = True
 
     # Add columns with constant values.
     # The key is the column name, the value is a constant value that's used for all rows.

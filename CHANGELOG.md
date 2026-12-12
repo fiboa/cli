@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+- Converters measure `metrics:perimeter` from the geometry for the rows where the source's perimeter is empty or 0 (`perimeter_calculate_missing = True`), in the source CRS or, where it distorts lengths, geodesically. Sources without a perimeter get none. Set `perimeter_calculate_missing = False` to opt out.
+
+### Fixed
+- HR: Parcels whose `perim` is 0 (one in 2012-2017, two more in 2012) get their perimeter measured from the geometry, so 2012-2017 pass validation.
+
 ## [v0.31.0] - 2026-12-08
 
 ### Added
