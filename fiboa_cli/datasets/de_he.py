@@ -4,6 +4,7 @@ from vecorel_cli.conversion.admin import AdminConverterMixin
 from ..conversion.converter_wfs import WFSConverterMixin
 from ..conversion.fiboa_converter import FiboaBaseConverter
 from .commons.de_iacs import DEIACSMixin
+from .commons.hcat import CROP_EXTENSION
 
 BASE_URL = "https://inspire-geo.ibykus.net/geoserver/lawi/wfs"
 
@@ -60,6 +61,11 @@ Control System (IACS) under Article 68 of Regulation (EC) No 1306/2013.
         # and carry no land cover class.
         gdf["id"] = gdf.get("ID", gdf["id"])
         gdf["agriculturalAreaType"] = gdf.get("agriculturalAreaType")
+        # Without the land cover class the output has no crop columns, so it declares no crop extension
+        if gdf["agriculturalAreaType"].isna().all():
+            self.extensions = self.extensions - {CROP_EXTENSION}
+        else:
+            self.extensions = self.extensions | {CROP_EXTENSION}
 
         # The FLIK is the last dot-separated segment of the id, e.g.
         # DE.HE.RP.DEHELI0004994212 -> DEHELI0004994212
@@ -69,7 +75,7 @@ Control System (IACS) under Article 68 of Regulation (EC) No 1306/2013.
 
     def get_columns(self, gdf):
         columns = super().get_columns(gdf)
-        if gdf["agriculturalAreaType"].isna().all():
+        if CROP_EXTENSION not in self.extensions:
             # ship no crop column at all, rather than one that is empty in every row
             columns = {k: v for k, v in columns.items() if not str(v).startswith("crop:")}
         return columns

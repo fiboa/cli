@@ -461,7 +461,23 @@ expected_values = {
     "ec_de_nrw": {"admin:country_code": "DE", "admin:subdivision_code": "NW"},
     "ec_es": {"admin:country_code": "ES"},
     "ec_fr": {"admin:country_code": "FR"},
+    "bg": {"crop:code_list": "https://fiboa.org/code/bg/usage.csv"},
+    "bg#2022": {"crop:code_list": "https://fiboa.org/code/bg/usage.csv"},
+    "de_fusion_ml": {"crop:code_list": "https://fiboa.org/code/de/fusion/crop.csv"},
 }
+
+# The codes each code list holds; the output may use no others
+code_list_members = {
+    "bg": {"010", "011", "012", "031", "050"},
+    "bg#2022": {"010", "011", "012", "031", "050"},
+    "de_fusion_ml": {str(i) for i in range(1, 10)},
+}
+
+# Sources with no crop code, which publish the crop name as crop:code (the code list is keyed on it)
+code_is_name = {"sk", "sk#2018"}
+
+# Editions whose source has no crop columns: they must not declare the crop extension either
+without_crops = {"de_he#2023"}
 
 # Classes a converter filters out, and that the fixture does contain
 filtered_codes = {
@@ -483,13 +499,11 @@ fully_mapped = {"de_bb", "ke_ecaas", "zm_ecaas"}
 # Converters whose source has crop codes only: crop:name comes from the code list
 names_from_table = {"ec_lv", "ec_si", "es", "fr", "it_1", "lv", "pt", "se"}
 
-# Conversions whose output is known to be invalid, until https://github.com/fiboa/cli/issues/373
-# is fixed: they lack crop:code or crop:code_list, which the crop extension requires
-invalid_outputs = {"bg", "bg#2022", "de_fusion_ml", "de_he#2023", "sk", "sk#2018"}
-
 # The rows a converter keeps, where its fixture holds rows to drop
 row_counts = {
     "es_cat#2024": 20,
+    # the 2026 fixture holds 33 parcels with no crop; they are kept
+    "sk": 100,
     # the crop groups among the fixture's 100 parcels, once their names are repaired
     "ec_lt": 44,
 }
@@ -540,10 +554,7 @@ def test_converter(load_mapping_mock, capsys, tmp_parquet_file, converter):
         raise AssertionError(f"Found error in output: '{error.group(0)}'\n\n{output}")
 
     result = ValidateData().validate(tmp_parquet_file)
-    if converter in invalid_outputs:
-        assert not result.is_valid(), f"{converter} is valid now, remove it from invalid_outputs"
-    else:
-        assert result.is_valid(), f"{converter}: {result.errors}"
+    assert result.is_valid(), f"{converter}: {result.errors}"
 
     # metres declared as degrees, e.g. under an undefined GeoPackage SRS
     gdf = gpd.read_parquet(tmp_parquet_file, columns=["geometry"])
@@ -561,6 +572,25 @@ def test_converter(load_mapping_mock, capsys, tmp_parquet_file, converter):
     for column, value in expected_values.get(converter, {}).items():
         found = set(df[column]) if column in df.columns else {constants.get(column)}
         assert found == {value}, f"{converter}: {column} is {sorted(map(str, found))}, not {value}"
+
+    crop_extension = "https://fiboa.org/crop-extension/v0.2.0/schema.yaml"
+    declared = {uri for uris in constants.get("schemas", {}).values() for uri in uris}
+    if converter in without_crops:
+        assert crop_extension not in declared, f"{converter} declares the crop extension"
+        assert not [c for c in df.columns if c.startswith("crop:")], f"{converter} has crop columns"
+    elif "crop:code" in df.columns:
+        assert crop_extension in declared, f"{converter} has crop columns but no crop extension"
+
+    if converter in code_list_members:
+        extra = set(df["crop:code"].astype(str)) - code_list_members[converter]
+        assert not extra, f"{converter}: crop:code {sorted(extra)} is not in its code list"
+
+    if converter in code_is_name:
+        assert (df["crop:code"] == df["crop:name"]).all()
+        # the 33 parcels of the 2026 fixture with no declared crop
+        no_crop = df["crop:name"] == "None"
+        assert no_crop.sum() == (33 if converter == "sk" else 0)
+        assert (df.loc[no_crop, "hcat:code"].astype(str) == "3399000000").all()
 
     required = expected_columns.get(converter)
     if required:
