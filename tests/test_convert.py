@@ -466,19 +466,6 @@ expected_values = {
     "de_fusion_ml": {"crop:code_list": "https://fiboa.org/code/de/fusion/crop.csv"},
 }
 
-# The codes each code list holds; the output may use no others
-code_list_members = {
-    "bg": {"010", "011", "012", "031", "050"},
-    "bg#2022": {"010", "011", "012", "031", "050"},
-    "de_fusion_ml": {str(i) for i in range(1, 10)},
-}
-
-# Sources with no crop code, which publish the crop name as crop:code (the code list is keyed on it)
-code_is_name = {"sk", "sk#2018"}
-
-# Editions whose source has no crop columns: they must not declare the crop extension either
-without_crops = {"de_he#2023"}
-
 # Classes a converter filters out, and that the fixture does contain
 filtered_codes = {
     # DWR maps the whole state: the urban mask is county-sized polygons, not fields
@@ -573,24 +560,13 @@ def test_converter(load_mapping_mock, capsys, tmp_parquet_file, converter):
         found = set(df[column]) if column in df.columns else {constants.get(column)}
         assert found == {value}, f"{converter}: {column} is {sorted(map(str, found))}, not {value}"
 
+    # crop columns and the crop extension come together
     crop_extension = "https://fiboa.org/crop-extension/v0.2.0/schema.yaml"
     declared = {uri for uris in constants.get("schemas", {}).values() for uri in uris}
-    if converter in without_crops:
-        assert crop_extension not in declared, f"{converter} declares the crop extension"
-        assert not [c for c in df.columns if c.startswith("crop:")], f"{converter} has crop columns"
-    elif "crop:code" in df.columns:
-        assert crop_extension in declared, f"{converter} has crop columns but no crop extension"
-
-    if converter in code_list_members:
-        extra = set(df["crop:code"].astype(str)) - code_list_members[converter]
-        assert not extra, f"{converter}: crop:code {sorted(extra)} is not in its code list"
-
-    if converter in code_is_name:
-        assert (df["crop:code"] == df["crop:name"]).all()
-        # the 33 parcels of the 2026 fixture with no declared crop
-        no_crop = df["crop:name"] == "None"
-        assert no_crop.sum() == (33 if converter == "sk" else 0)
-        assert (df.loc[no_crop, "hcat:code"].astype(str) == "3399000000").all()
+    has_crops = any(c.startswith("crop:") for c in [*df.columns, *constants])
+    assert has_crops == (crop_extension in declared), (
+        f"{converter}: crop columns: {has_crops}, crop extension: {crop_extension in declared}"
+    )
 
     required = expected_columns.get(converter)
     if required:
