@@ -3,12 +3,13 @@ from vecorel_cli.conversion.admin import AdminConverterMixin
 from fiboa_cli.conversion.fiboa_converter import FiboaBaseConverter
 
 # The ministry's GeoServer names the campaign in the layer, not in a parameter,
-# and publishes Agricultural_Land_<year> for 2021 onwards. Its Physical_Blocks
-# layers cover the same blocks including forest, urban and roads (1.5M of them
-# in 2025, against 226,592 agricultural); this is the agricultural subset.
+# and publishes Arable_Land_<year> for 2021 onwards (the layer was
+# called Agricultural_Land_<year> before). Its Physical_Blocks layers cover the same
+# blocks including forest, urban and roads (1.5M of them in 2025, against 226,592
+# in Arable_Land); this is the agricultural subset.
 BASE = (
     "http://inspire.mzh.government.bg:8080/geoserver/ows?request=GetFeature&service=WFS"
-    "&version=2.0.0&outputFormat=SHAPE-ZIP&typeNames=VectorData:Agricultural_Land_{year}"
+    "&version=2.0.0&outputFormat=SHAPE-ZIP&typeNames=VectorData:Arable_Land_{year}"
     # without this the Bulgarian names come back as ISO-8859-1 question marks
     "&format_options=CHARSET:UTF-8"
 )
@@ -50,6 +51,8 @@ where the Physical_Blocks layers of the same service also carry forest, urban an
         "AREA": "metrics:area",
     }
     extensions = {"https://fiboa.org/crop-extension/v0.2.0/schema.yaml"}
+    # The usage codes and names of the layers, as the ministry's service publishes them
+    column_additions = {"crop:code_list": "https://fiboa.org/code/bg/usage.csv"}
     missing_schemas = {"properties": {"block_id": {"type": "string"}}}
 
     # 2021 and 2022 are a different release: the block and its usage are one

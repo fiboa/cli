@@ -1,5 +1,6 @@
 import re
 
+import pandas as pd
 from vecorel_cli.conversion.admin import AdminConverterMixin
 
 from ..conversion.fiboa_converter import FiboaBaseConverter
@@ -18,6 +19,10 @@ ITEMS = {
     2019: "b0b42cfc-7605-4fb9-82db-fee913d09230",
     2018: "a6773bee-ec27-4626-b5fb-8bbfc7765cee",
 }
+
+
+# The crop table's name for a parcel with no declared crop
+NO_CROP = "None"
 
 
 class Converter(AdminConverterMixin, AddHCATMixin, FiboaBaseConverter):
@@ -43,7 +48,8 @@ Dataset Hranice užívania contains the use declared by applicants for direct su
     columns = {
         "geometry": "geometry",
         "KODKD": "block_id",
-        "PLODINA": "crop:name",
+        # the source has no crop code; the code list is keyed on the crop name
+        "PLODINA": ["crop:name", "crop:code"],
         "KULTURA_NA": "crop_group",
         "LOKALITA_N": "municipality",
         "VYMERA": "metrics:area",
@@ -52,7 +58,9 @@ Dataset Hranice užívania contains the use declared by applicants for direct su
     OLD_SCHEMA = {"KDIEL": "KODKD", "VYMERA_KD": "VYMERA", "PLODINA_NA": "PLODINA"}
     column_migrations = {
         # The register writes a no-break space in the grassland names, the crop table does not.
-        "PLODINA": lambda col: col.map(normalize),
+        # Parcels with no declared crop take the table's "None" (not_known_and_other), as the
+        # crop extension requires a code.
+        "PLODINA": lambda col: col.map(normalize).replace("", pd.NA).fillna(NO_CROP),
     }
     missing_schemas = {
         "properties": {

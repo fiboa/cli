@@ -461,6 +461,9 @@ expected_values = {
     "ec_de_nrw": {"admin:country_code": "DE", "admin:subdivision_code": "NW"},
     "ec_es": {"admin:country_code": "ES"},
     "ec_fr": {"admin:country_code": "FR"},
+    "bg": {"crop:code_list": "https://fiboa.org/code/bg/usage.csv"},
+    "bg#2022": {"crop:code_list": "https://fiboa.org/code/bg/usage.csv"},
+    "de_fusion_ml": {"crop:code_list": "https://fiboa.org/code/de/fusion/crop.csv"},
 }
 
 # Classes a converter filters out, and that the fixture does contain
@@ -483,13 +486,11 @@ fully_mapped = {"de_bb", "ke_ecaas", "zm_ecaas"}
 # Converters whose source has crop codes only: crop:name comes from the code list
 names_from_table = {"ec_lv", "ec_si", "es", "fr", "it_1", "lv", "pt", "se"}
 
-# Conversions whose output is known to be invalid, until https://github.com/fiboa/cli/issues/373
-# is fixed: they lack crop:code or crop:code_list, which the crop extension requires
-invalid_outputs = {"bg", "bg#2022", "de_fusion_ml", "de_he#2023", "sk", "sk#2018"}
-
 # The rows a converter keeps, where its fixture holds rows to drop
 row_counts = {
     "es_cat#2024": 20,
+    # the 2026 fixture holds 33 parcels with no crop; they are kept
+    "sk": 100,
     # the crop groups among the fixture's 100 parcels, once their names are repaired
     "ec_lt": 44,
 }
@@ -540,10 +541,7 @@ def test_converter(load_mapping_mock, capsys, tmp_parquet_file, converter):
         raise AssertionError(f"Found error in output: '{error.group(0)}'\n\n{output}")
 
     result = ValidateData().validate(tmp_parquet_file)
-    if converter in invalid_outputs:
-        assert not result.is_valid(), f"{converter} is valid now, remove it from invalid_outputs"
-    else:
-        assert result.is_valid(), f"{converter}: {result.errors}"
+    assert result.is_valid(), f"{converter}: {result.errors}"
 
     # metres declared as degrees, e.g. under an undefined GeoPackage SRS
     gdf = gpd.read_parquet(tmp_parquet_file, columns=["geometry"])
@@ -561,6 +559,14 @@ def test_converter(load_mapping_mock, capsys, tmp_parquet_file, converter):
     for column, value in expected_values.get(converter, {}).items():
         found = set(df[column]) if column in df.columns else {constants.get(column)}
         assert found == {value}, f"{converter}: {column} is {sorted(map(str, found))}, not {value}"
+
+    # crop columns and the crop extension come together
+    crop_extension = "https://fiboa.org/crop-extension/v0.2.0/schema.yaml"
+    declared = {uri for uris in constants.get("schemas", {}).values() for uri in uris}
+    has_crops = any(c.startswith("crop:") for c in [*df.columns, *constants])
+    assert has_crops == (crop_extension in declared), (
+        f"{converter}: crop columns: {has_crops}, crop extension: {crop_extension in declared}"
+    )
 
     required = expected_columns.get(converter)
     if required:

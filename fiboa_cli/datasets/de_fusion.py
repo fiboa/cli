@@ -22,6 +22,8 @@ covering two tiles in the Brandenburg region of Germany.
     attribution = "https://data.source.coop/esa/fusion-competition"
     license = "CC-BY-4.0"
     extensions = {CROP_EXTENSION}
+    # The nine classes of the competition's documentation (Crops_GT_Brandenburg_Doc.pdf)
+    column_additions = {"crop:code_list": "https://fiboa.org/code/de/fusion/crop.csv"}
     area_is_in_ha = False
     columns = {
         "geometry": "geometry",

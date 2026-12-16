@@ -11,7 +11,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Converters measure `metrics:perimeter` from the geometry for the rows where the source's perimeter is empty or 0 (`perimeter_calculate_missing = True`), in the source CRS or, where it distorts lengths, geodesically. Sources without a perimeter get none. Set `perimeter_calculate_missing = False` to opt out.
 
 ### Fixed
+- BG: Read the ministry's renamed `Arable_Land_<year>` layers (the `Agricultural_Land_<year>` layers are gone) and publish `crop:code_list`, which the crop extension requires. 2023-2025 give the published rows; the service's 2021 and 2022 layers now hold about 16% fewer.
+- DE-FUSION (and DE-FUSION-ML): Publish `crop:code_list`, which the crop extension requires, with the nine classes of the competition's documentation.
+- DE-HE: The 2023 edition (and any without a land cover class) declares no crop extension, as it has no crop columns.
 - HR: Parcels whose `perim` is 0 (one in 2012-2017, two more in 2012) get their perimeter measured from the geometry, so 2012-2017 pass validation.
+- SK: Publish the crop name as `crop:code`, as the source has no code and the code list is keyed on the name. Parcels with no declared crop (2.5% of 2018, 0.2% of 2026) take the code list's `None` (HCAT `not_known_and_other`) instead of being left without a code.
 
 ## [v0.31.0] - 2026-12-08
 
