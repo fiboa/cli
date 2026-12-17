@@ -38,7 +38,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - Downloads are cached in a subfolder per source folder, so that converters whose sources name their files alike in every year (ES-CL, ES-PV) no longer read another year from the cache. Existing caches are not reused.
 - AT: The 2022 and 2025 editions convert from the second release of their year (`2022-2`, `2025-2`).
 - BE-VLG: The 2025 edition converts from the extraction of 13 May 2026 instead of the provisional one of June 2025, and 2026 from the extraction of 1 October 2026, without its eleven parcels that declare no crop.
-- ES-CL: Recintos without a SIGPAC reference (eleven in 2026) are left out.
+- ES-CL: Recintos without a SIGPAC reference are left out.
 - IE: `crop:code` is numbered from the HCAT table on fiboa.org, which has the crop names of 2025; the codes of the earlier names are unchanged.
 - AI4SF: `determination:method` is `manual`: the fields were digitised by hand, not detected by a model.
 - AI4SF-ML: The split table (`tiles_asia.gpkg`) is downloaded with the other sources; files given with `-i` need to include it.
